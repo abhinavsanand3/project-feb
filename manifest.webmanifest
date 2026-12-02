@@ -1,0 +1,12 @@
+{
+  "name": "Project Feb",
+  "short_name": "Project Feb",
+  "description": "Daily habit tracker counting down to 19 February 2027",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EAF2FF",
+  "theme_color": "#FFD43B",
+  "icons": [
+    { "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
