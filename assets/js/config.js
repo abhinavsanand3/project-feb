@@ -25,6 +25,15 @@ window.PF_CONFIG = {
   // Goal weight is set on the site and saved in data/progress.json.
   weight: { unit: "lb" },
 
+  // Savings (dollars). Green at or above `daily`, yellow from `partialMin`, red below.
+  // The per-day plan is the period target spread over every day to 19 Feb.
+  savings: {
+    daily: 64,
+    partialMin: 40,
+    startParts: [3500, 3500, 2700],   // already saved before Dec 1
+    targetParts: [1400, 1800, 2000]   // to save between Dec 1 and 19 Feb
+  },
+
   // Push / Pull / Legs rotation suggested on training days
   split: ["push", "pull", "legs"],
 

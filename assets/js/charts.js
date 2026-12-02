@@ -81,7 +81,7 @@
     for (let k = 0; k <= 4; k++) {
       const v = (max * k) / 4, y = Y(v);
       h("line", { x1: m.l, x2: W - m.r, y1: y, y2: y }, g);
-      h("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "axis" }, g).textContent = fmtShort(v) + (k === 4 && o.unitShort ? o.unitShort : "");
+      h("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", class: "axis" }, g).textContent = (o.prefix || "") + fmtShort(v) + (k === 4 && o.unitShort ? o.unitShort : "");
     }
     // target band (lo..hi)
     let band = "";
@@ -112,7 +112,7 @@
       const y = Y(Math.min(r.actual, max)), hg = Math.max(2, m.t + ih - y);
       h("path", {
         d: roundTop(X(i) - bw / 2, y, bw, hg, 4),
-        class: "bar " + (r.ok ? "ok" : "miss"), fill: o.color, stroke: o.color,
+        class: "bar " + (r.ok ? "ok" : "miss"), fill: o.barColor ? o.barColor(r) : o.color, stroke: o.barColor ? o.barColor(r) : o.color,
         style: `animation-delay:${Math.min(i * 16, 700)}ms`
       }, bars);
     });
@@ -270,6 +270,46 @@
     columnHover(s, m, iw, ih, step, n, (i, ev) => tip.show(o.tip(rows[i]), ev));
   }
 
+  /* ---------- cumulative actual vs straight-line plan ---------- */
+  function progress(el, rows, o) {
+    const W = Math.max(300, el.clientWidth || 600), H = o.height || 250;
+    const m = { t: 18, r: 14, b: 30, l: 50 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = rows.length;
+    const s = root(el, W, H, o.name || "Progress vs plan", o.quiet);
+    const step = iw / n, X = (i) => m.l + (i + 0.5) * step;
+    const vals = [1];
+    rows.forEach((r) => { vals.push(r.plan); if (r.cum != null) vals.push(r.cum); });
+    const max = niceMax(Math.max(...vals) * 1.06), Y = (v) => m.t + ih - (v / max) * ih;
+    const g = h("g", { class: "grid" }, s);
+    for (let k = 0; k <= 4; k++) {
+      const v = (max * k) / 4;
+      h("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g);
+      h("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "axis" }, g).textContent = (o.prefix || "") + fmtShort(v);
+    }
+    h("path", { d: rows.map((r, i) => (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(r.plan).toFixed(1)).join(""), class: "target" }, s);
+    const pts = rows.map((r, i) => (r.cum != null ? [X(i), Y(r.cum)] : null)).filter(Boolean);
+    if (o.any && pts.length) {
+      const gid = "pg" + Math.random().toString(36).slice(2, 7);
+      const lg = h("linearGradient", { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, h("defs", {}, s));
+      h("stop", { offset: 0, "stop-color": o.color, "stop-opacity": 0.32 }, lg);
+      h("stop", { offset: 1, "stop-color": o.color, "stop-opacity": 0.03 }, lg);
+      const line = pts.map((p, k) => (k ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+      if (pts.length > 1) h("path", { d: line + `L${pts[pts.length - 1][0]},${Y(0)}L${pts[0][0]},${Y(0)}Z`, fill: `url(#${gid})`, class: "area" }, s);
+      h("path", { d: line, class: "trend", pathLength: 1, style: `stroke:${o.color};stroke-width:3.5` }, s);
+      const last = pts[pts.length - 1];
+      h("circle", { cx: last[0], cy: last[1], r: 10, fill: o.color, opacity: 0.25, class: "spark-pulse" }, s);
+      h("circle", { cx: last[0], cy: last[1], r: 5.5, fill: o.color, stroke: "#fff", "stroke-width": 2 }, s);
+    } else {
+      h("text", { x: m.l + iw / 2, y: m.t + ih / 2, "text-anchor": "middle", class: "empty" }, s).textContent = o.emptyText || "Nothing logged yet";
+    }
+    if (o.todayIndex != null && o.todayIndex >= 0 && o.todayIndex < n) {
+      const x = X(o.todayIndex);
+      h("line", { x1: x, x2: x, y1: m.t - 4, y2: m.t + ih, class: "today-line" }, s);
+    }
+    const every = Math.ceil(n / (W < 520 ? 4 : 7));
+    rows.forEach((r, i) => { if (!(i % every)) h("text", { x: X(i), y: H - 8, "text-anchor": "middle", class: "axis" }, s).textContent = r.short; });
+    columnHover(s, m, iw, ih, step, n, (i, ev) => tip.show(o.tip(rows[i]), ev));
+  }
+
   function spark(el, vals, goal, color) {
     const W = Math.max(160, el.clientWidth || 300), H = 70, p = 10;
     const s = root(el, W, H, "Weight sparkline", true);
@@ -344,5 +384,5 @@
     el.appendChild(wrap);
   }
 
-  window.PFCharts = { metric, score, radar, heatmap, weight, spark, tip, fmtShort };
+  window.PFCharts = { metric, score, radar, heatmap, weight, spark, progress, tip, fmtShort };
 })();

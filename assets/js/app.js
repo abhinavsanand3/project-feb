@@ -55,6 +55,28 @@
     return out;
   }
 
+  /* ---------- savings helpers ---------- */
+  const SV = C.savings;
+  const money = (v, d = 0) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money2 = (v) => money(v, Math.round(Math.abs(v) * 100) % 100 ? 2 : 0);
+  const tierOf = (v) => (v == null ? null : v >= SV.daily ? "green" : v >= SV.partialMin ? "yellow" : "red");
+  const TIER = {
+    green: { color: "#2F9E44", icon: "🟢", label: "Goal hit" },
+    yellow: { color: "#F59F00", icon: "🟡", label: "Partial win" },
+    red: { color: "#E03131", icon: "🔴", label: `Under ${money(SV.partialMin)}` }
+  };
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const startBalance = () => sum(SV.startParts);
+  const periodTarget = () => sum(SV.targetParts);
+  const totalTarget = () => startBalance() + periodTarget();
+  const planPerDay = () => periodTarget() / TOTAL;
+  const planThrough = (date) => (date < C.startDate ? 0 : (periodTarget() * (DATES.indexOf(date) + 1)) / TOTAL);
+  function savedThrough(date) {
+    let t = 0;
+    for (const d of DATES) { if (d > date) break; t += (S.get(d) || {}).saved || 0; }
+    return Math.round(t * 100) / 100;
+  }
+
   let sel = today();
   let range = "30";
   let chartsAnimated = false;
@@ -141,16 +163,22 @@
     });
 
     const dayNum = tdy < C.startDate ? 0 : DATES.indexOf(today()) + 1;
+    let svGreen = 0, svLogged = 0;
+    past.forEach((d) => { const v = (S.get(d) || {}).saved; if (v != null) { svLogged++; if (tierOf(v) === "green") svGreen++; } });
+    const greenRun = runs((d) => tierOf((S.get(d) || {}).saved) === "green");
+    const svPeriod = savedThrough(tdy);
     const wl = weighIns(tdy);
     const wStart = wl.length ? wl[0].kg : null, wCur = wl.length ? wl[wl.length - 1].kg : null;
     const wDir = weightDir(wStart);
     return {
       weighInCount: wl.length, wStart, wCur,
+      svGreen, svLogged, svPeriod, svGreenBest: greenRun.best,
       lostKg: wl.length ? Math.max(0, wStart - wCur) : 0,
       goalHit: wl.some((x) => reachedGoal(x.kg, wDir)) ? 1 : 0,
       ev, perfect, logged, steps, water, workouts, thuHits, sunHits, ironWeeks, dayNum,
       avgHits: logged ? hitsSum / logged : 0,
       streak: perfRun.current, best: perfRun.best,
+      calCur: calRun.current, waterCur: waterRun.current,
       waterBest: waterRun.best, calBest: calRun.best, monkBest: monkRun.best, monkCurrent: monkRun.current
     };
   }
@@ -177,6 +205,11 @@
     { id: "lost2", icon: "📉", name: "Lighter already", desc: () => `Lose ${+toU(2).toFixed(1)} ${unit()} from your first weigh-in`, v: (s) => s.lostKg, goal: 2, fmt: (v) => (+toU(v).toFixed(1)).toString(), color: "#99E9F2" },
     { id: "lost5", icon: "🪶", name: "Feather mode", desc: () => `Lose ${+toU(5).toFixed(1)} ${unit()} from your first weigh-in`, v: (s) => s.lostKg, goal: 5, fmt: (v) => (+toU(v).toFixed(1)).toString(), color: "#22B8CF" },
     { id: "goalw", icon: "🎯", name: "Goal weight", desc: "Reach the goal weight you set", v: (s) => s.goalHit, goal: 1, color: "#63E6BE" },
+    { id: "piggy1", icon: "🐷", name: "First deposit", desc: "Log your first day of savings", v: (s) => s.svLogged, goal: 1, color: "#FFA8C5" },
+    { id: "money7", icon: "💵", name: "Money week", desc: `Save ${money(SV.daily)}+ seven days in a row`, v: (s) => s.svGreenBest, goal: 7, color: "#8CE99A" },
+    { id: "money20", icon: "🤑", name: "Money machine", desc: `Save ${money(SV.daily)}+ on 20 days`, v: (s) => s.svGreen, goal: 20, color: "#51CF66" },
+    { id: "savehalf", icon: "🏦", name: "Halfway saver", desc: `Save ${money(periodTarget() / 2)} since ${fmtDate(C.startDate, { day: "numeric", month: "short" })}`, v: (s) => s.svPeriod, goal: periodTarget() / 2, fmt: (v) => money(v), color: "#FFE066" },
+    { id: "savefull", icon: "💎", name: "Target smashed", desc: `Reach ${money(totalTarget())} in total savings`, v: (s) => s.svPeriod, goal: periodTarget(), fmt: (v) => money(startBalance() + v), color: "#74C0FC" },
     { id: "halfway", icon: "⛳", name: "Halfway there", desc: `Reach day ${Math.ceil(TOTAL / 2)}`, v: (s) => s.dayNum, goal: Math.ceil(TOTAL / 2), color: "#69DB7C" },
     { id: "finish", icon: "🏁", name: "Finish line", desc: "Make it to 19 February", v: (s) => s.dayNum, goal: TOTAL, color: "#FFD43B" }
   ];
@@ -257,9 +290,68 @@
       ["👟", st.steps >= 1e5 ? (st.steps / 1000).toFixed(0) + "k" : nf.format(st.steps), "steps walked"],
       ["💧", Math.round(st.water) + " L", "water drunk"],
       ["🏋️", st.workouts, "workouts done"],
+      ["💰", money(startBalance() + st.svPeriod), `saved of ${money(totalTarget())}`],
       ["⚖️", st.wCur == null ? "—" : signed(st.wCur - st.wStart), st.wCur == null ? "no weigh-ins yet" : `${unit()} since first weigh-in`]
     ];
     $("#kpis").innerHTML = tiles.map(([i, v, l]) => `<div class="kpi"><span class="k-ico">${i}</span><strong>${v}</strong><span>${l}</span></div>`).join("");
+    renderAspectStats(st);
+  }
+
+  /* =============================================================
+     Per-tab stat tiles (journey so far)
+     ============================================================= */
+  function renderAspectStats(st) {
+    const tdy = S.todayISO();
+    const past = DATES.filter((d) => d <= tdy);
+    const E = (d) => S.get(d) || {};
+    const put = (key, tiles) => {
+      const el = $(`[data-astats="${key}"]`);
+      if (el) el.innerHTML = tiles.map(([i, v, l]) => `<div class="kpi"><span class="k-ico">${i}</span><strong>${v}</strong><span>${l}</span></div>`).join("");
+    };
+    const ratio = (a, b) => (b ? `${a}/${b}` : "—");
+
+    const calL = past.filter((d) => E(d).calories != null);
+    const calDiff = calL.length ? Math.round(sum(calL.map((d) => E(d).calories - st.ev[d].t.calories)) / calL.length) : null;
+    put("calories", [
+      ["🎯", ratio(calL.filter((d) => st.ev[d].res.calories).length, calL.length), "days on target"],
+      ["📊", calDiff == null ? "—" : (calDiff > 0 ? "+" : calDiff < 0 ? "−" : "") + nf.format(Math.abs(calDiff)), "avg kcal vs target"],
+      ["🔥", st.calCur, "day streak"],
+      ["🏆", st.calBest, "best streak"]
+    ]);
+
+    const tr = past.filter((d) => !st.ev[d].t.rest);
+    const done = tr.filter((d) => E(d).workoutDone === true).length;
+    put("workout", [
+      ["💪", ratio(done, tr.length), "sessions done"],
+      ["📈", tr.length ? Math.round((done / tr.length) * 100) + "%" : "—", "completion"],
+      ["❌", tr.filter((d) => E(d).workoutDone === false).length, "skipped"],
+      ["🗓️", st.ironWeeks, "iron weeks"]
+    ]);
+
+    const stL = past.filter((d) => E(d).steps != null);
+    const stV = stL.map((d) => E(d).steps);
+    put("steps", [
+      ["🎯", ratio(stL.filter((d) => st.ev[d].res.steps).length, stL.length), "goal days"],
+      ["📊", stL.length ? nf.format(Math.round(sum(stV) / stL.length)) : "—", "daily average"],
+      ["🏔️", stL.length ? nf.format(Math.max(...stV)) : "—", "best day"],
+      ["🚀", stL.filter((d) => E(d).steps >= st.ev[d].t.steps[1]).length, "stretch-goal days"]
+    ]);
+
+    const wL = past.filter((d) => E(d).water != null);
+    put("water", [
+      ["🎯", ratio(wL.filter((d) => st.ev[d].res.water).length, wL.length), "goal days"],
+      ["📊", wL.length ? fmtL(Math.round((sum(wL.map((d) => E(d).water)) / wL.length) * 100) / 100) + " L" : "—", "daily average"],
+      ["🔥", st.waterCur, "day streak"],
+      ["🐳", st.waterBest, "best streak"]
+    ]);
+
+    const dL = past.filter((d) => !st.ev[d].t.dopamineAllowed && E(d).dopamine != null);
+    put("dopamine", [
+      ["🧘", dL.filter((d) => E(d).dopamine === false).length, "clean days"],
+      ["📱", dL.filter((d) => E(d).dopamine === true).length, "slips"],
+      ["🔥", st.monkCurrent, "clean streak"],
+      ["🏆", st.monkBest, "best streak"]
+    ]);
   }
 
   /* =============================================================
@@ -361,6 +453,236 @@
     renderDayBadge(ev);
     setMascot(ev);
     renderWeigh();
+    renderSavings();
+    renderGlance(ev);
+  }
+
+  /* =============================================================
+     Dashboard: today-at-a-glance tiles + tab status dots
+     ============================================================= */
+  const GLANCE = [
+    { tab: "calories", icon: "🔥", name: "Calories", c: "#F76707", t: "#FFF0E3" },
+    { tab: "workout", icon: "🏋️", name: "Workout", c: "#7048E8", t: "#F0EBFF" },
+    { tab: "steps", icon: "👟", name: "Steps", c: "#0CA678", t: "#E3FAF1" },
+    { tab: "water", icon: "💧", name: "Water", c: "#1C7ED6", t: "#E5F2FF" },
+    { tab: "dopamine", icon: "📵", name: "Cheap dopamine", c: "#D6336C", t: "#FFE8EF" },
+    { tab: "weight", icon: "⚖️", name: "Weight", c: "#0B7285", t: "#E3FAFC" },
+    { tab: "savings", icon: "💰", name: "Savings", c: "#2F9E44", t: "#EBFBEE" }
+  ];
+  function tileInfo(tab, d) {
+    const e = S.get(d) || {}, ev = S.evaluate(d, e), t = ev.t, live = d === S.todayISO();
+    if (tab === "calories") {
+      const v = e.calories, lo = t.calories - t.calTol;
+      if (v == null) return { state: "none", chip: "Not logged", val: "—", unit: `/ ${nf.format(t.calories)} kcal`, pct: 0 };
+      if (ev.res.calories) return { state: "hit", chip: "✓ On target", val: nf.format(v), unit: `/ ${nf.format(t.calories)} kcal`, pct: v / t.calories };
+      if (v < lo) return { state: live ? "none" : "miss", chip: live ? `${nf.format(lo - v)} to go` : "✗ Under", val: nf.format(v), unit: `/ ${nf.format(t.calories)} kcal`, pct: v / t.calories };
+      return { state: "miss", chip: "✗ Over", val: nf.format(v), unit: `/ ${nf.format(t.calories)} kcal`, pct: 1 };
+    }
+    if (tab === "workout") {
+      if (t.rest) return { state: "rest", chip: "😴 Rest day", val: "Rest", unit: t.isSun ? "Sunday" : "Thursday", pct: 1 };
+      const name = SPLIT[e.workoutType || S.suggestedSplit(d)].replace(/^\S+\s/, "");
+      if (e.workoutDone === true) return { state: "hit", chip: "✓ Done", val: name, unit: "", pct: 1 };
+      if (e.workoutDone === false) return { state: "miss", chip: "✗ Skipped", val: name, unit: "", pct: 0 };
+      return { state: "none", chip: "To do", val: name, unit: "", pct: 0 };
+    }
+    if (tab === "steps") {
+      const v = e.steps, [lo, hi] = t.steps, unit = `/ ${lo / 1000}k`;
+      if (v == null) return { state: "none", chip: "Not logged", val: "—", unit, pct: 0 };
+      if (v >= lo) return { state: "hit", chip: v >= hi ? "🚀 Stretch" : "✓ Goal", val: nf.format(v), unit, pct: 1 };
+      return { state: live ? "none" : "miss", chip: live ? `${nf.format(lo - v)} to go` : "✗ Short", val: nf.format(v), unit, pct: v / lo };
+    }
+    if (tab === "water") {
+      const v = e.water, lo = t.water[0], unit = `/ ${lo} L`;
+      if (v == null) return { state: "none", chip: "Not logged", val: "—", unit, pct: 0 };
+      if (v >= lo) return { state: "hit", chip: v >= t.water[1] ? "🐳 Full" : "✓ Goal", val: fmtL(v), unit, pct: 1 };
+      return { state: live ? "none" : "miss", chip: live ? `${fmtL(Math.round((lo - v) * 100) / 100)} L to go` : "✗ Short", val: fmtL(v), unit, pct: v / lo };
+    }
+    if (tab === "dopamine") {
+      if (t.dopamineAllowed) return { state: "rest", chip: "🎉 Free day", val: "Free", unit: "Sunday", pct: 1 };
+      if (e.dopamine === false) return { state: "hit", chip: "✓ Clean", val: "Clean", unit: "", pct: 1 };
+      if (e.dopamine === true) return { state: "miss", chip: "✗ Slipped", val: "Slipped", unit: "", pct: 0 };
+      return { state: "none", chip: "Unanswered", val: "?", unit: "", pct: 0 };
+    }
+    if (tab === "weight") {
+      const kg = e.weight ?? null;
+      if (kg == null) return { state: "none", chip: "Optional", val: "None", unit: "today", pct: 0, dot: "" };
+      const prev = lastWeightBefore(d), all = weighIns();
+      const dir = weightDir(all.length ? all[0].kg : null);
+      const prior = all.filter((x) => x.d < d).map((x) => x.kg);
+      const record = prior.length && (dir < 0 ? kg < Math.min(...prior) : kg > Math.max(...prior));
+      const g = wGoal(), start = all.length ? all[0].kg : kg;
+      const pct = g != null && Math.abs(g - start) > 1e-6 ? Math.max(0, Math.min(1, (kg - start) / (g - start))) : 1;
+      return { state: record ? "hit" : "logged", chip: record ? (dir < 0 ? "📉 New low" : "📈 New high") : prev ? `${signed(kg - prev.kg)} ${unit()}` : "📍 Start", val: fmtW(kg), unit: unit(), pct, dot: "n" };
+    }
+    if (tab === "savings") {
+      const v = e.saved ?? null, tier = tierOf(v), unit = `/ ${money(SV.daily)}`;
+      if (v == null) return { state: "none", chip: "Not logged", val: "—", unit, pct: 0 };
+      return { state: tier === "green" ? "hit" : tier === "yellow" ? "partial" : "miss", chip: `${TIER[tier].icon} ${tier === "green" ? "Goal hit" : tier === "yellow" ? "Partial" : TIER.red.label}`, val: money2(v), unit, pct: Math.min(1, v / SV.daily) };
+    }
+  }
+  const DOT = { hit: "h", partial: "p", miss: "m", rest: "n" };
+  let glanceIntro = true;
+  function renderGlance(ev) {
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const d = S.addDays(sel, -i); if (d >= C.startDate) days.push(d); }
+    const box = $("#glance");
+    box.innerHTML = GLANCE.map((g, k) => {
+      const info = tileInfo(g.tab, sel);
+      const week = days.map((d) => { const x = tileInfo(g.tab, d); return x.dot !== undefined ? x.dot : DOT[x.state] || ""; });
+      const hits = week.filter((c) => c === "h").length;
+      return `<button type="button" class="gl-tile" data-go="${g.tab}" data-state="${info.state}" style="--c:${g.c};--tint:${g.t};${glanceIntro ? `animation-delay:${k * 70}ms` : "animation:none"}">
+        <div class="gl-top"><span class="gl-ico">${g.icon}</span><span>${g.name}</span><span class="gl-chip">${info.chip}</span></div>
+        <div class="gl-val"><b>${info.val}</b> <span>${info.unit}</span></div>
+        <div class="gl-bar"><i data-w="${Math.max(0, Math.min(1, info.pct)) * 100}"></i></div>
+        <div class="gl-week">${week.map((c) => `<i class="${c}"></i>`).join("")}</div>
+        <div class="gl-foot"><span>Last ${days.length} days</span><span>${g.tab === "weight" ? `${week.filter((c) => c).length} weigh-ins` : `${hits} hit`}</span></div>
+      </button>`;
+    }).join("");
+    glanceIntro = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => $$("#glance [data-w]").forEach((el) => (el.style.width = el.dataset.w + "%"))));
+    GLANCE.forEach((g) => { const tab = $(`.tab[data-tab="${g.tab}"]`); if (tab) tab.dataset.state = tileInfo(g.tab, sel).state; });
+    $('.tab[data-tab="dashboard"]').dataset.state = ev.perfect ? "hit" : "";
+  }
+  $("#glance").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-go]");
+    if (t) { FX.sound("click"); location.hash = t.dataset.go; }
+  });
+
+  /* =============================================================
+     Tabs
+     ============================================================= */
+  const TABS = $$(".tab").map((t) => t.dataset.tab);
+  let curTab = null;
+  function showTab(name, initial) {
+    if (!TABS.includes(name)) name = "dashboard";
+    const panel = $(`.panel[data-tab="${name}"]`);
+    $$(".panel").forEach((p) => (p.hidden = p !== panel));
+    const db = panel.querySelector('[data-slot="daybar"]');
+    if (db) db.appendChild($("#daybar"));
+    const rs = panel.querySelector('[data-slot="range"]');
+    if (rs) rs.appendChild($("#rangeTabs"));
+    $$(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.tab === name ? "page" : "false"));
+    const active = $(`.tab[data-tab="${name}"]`), bar = $("#tabbar");
+    bar.scrollTo({ left: active.offsetLeft - bar.clientWidth / 2 + active.offsetWidth / 2, behavior: initial ? "auto" : "smooth" });
+    if (curTab !== name) {
+      retrigger(panel, "enter");
+      if (!initial) window.scrollTo({ top: 0, behavior: "auto" });
+      if (!initial) FX.sound("click");
+    }
+    curTab = name;
+    document.title = (name === "dashboard" ? "Project Feb" : `${active.textContent.trim()} · Project Feb`);
+    renderDay();
+    renderCharts(false);
+    panel.querySelectorAll(".chart").forEach((c) => { c.classList.remove("in"); io.observe(c); });
+  }
+  addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+  /* =============================================================
+     Savings card
+     ============================================================= */
+  $("#svGoal").textContent = `Goal ${money(SV.daily)}/day`;
+  $("#svSetGoal").textContent = `🎯 ${money(SV.daily)}`;
+  const scaleMax = Math.max(100, Math.ceil((SV.daily * 1.5) / 10) * 10);
+  $("#zR").style.width = (SV.partialMin / scaleMax) * 100 + "%";
+  $("#zY").style.width = ((SV.daily - SV.partialMin) / scaleMax) * 100 + "%";
+  $("#zG").style.width = ((scaleMax - SV.daily) / scaleMax) * 100 + "%";
+  $("#tsL1").style.left = (SV.partialMin / scaleMax) * 100 + "%"; $("#tsL1").textContent = money(SV.partialMin);
+  $("#tsL2").style.left = (SV.daily / scaleMax) * 100 + "%"; $("#tsL2").textContent = money(SV.daily);
+
+  function renderSavings() {
+    const card = $("#saveCard");
+    const v = (S.get(sel) || {}).saved ?? null;
+    const tier = tierOf(v);
+    card.dataset.tier = tier || "";
+    card.classList.toggle("hit", tier === "green" || tier === "yellow");
+    $("#svStamp").textContent = tier === "yellow" ? "Partial win" : "Goal hit!";
+    animateNum($("#svVal"), v || 0, 1);
+    setVal("#saveInput", v);
+    const pin = $("#tsPin");
+    pin.hidden = v == null;
+    pin.style.left = (Math.min(v || 0, scaleMax) / scaleMax) * 100 + "%";
+    pin.textContent = tier === "red" ? "😟" : "🐷";
+    $("#svStatus").innerHTML = v == null ? `Log what you put away. ${money(SV.daily)} is the goal, ${money(SV.partialMin)}+ still counts.`
+      : tier === "green" ? `<span class="ok">🟢 Goal hit!</span> ${v > SV.daily ? money2(v - SV.daily) + " extra in the bank." : "Right on target."}`
+      : tier === "yellow" ? `🟡 Partial win. ${money2(SV.daily - v)} short of ${money(SV.daily)}.`
+      : `<span class="no">🔴 Under ${money(SV.partialMin)}.</span> ${money2(SV.partialMin - v)} more makes it a partial win.`;
+
+    // totals as of today
+    const tdy = S.todayISO(), td = clampD(tdy);
+    const period = savedThrough(tdy);
+    const balance = startBalance() + period;
+    const planDate = (S.get(td) || {}).saved != null ? td : S.addDays(td, -1);
+    const plan = planThrough(planDate);
+    const diff = period - plan;
+    const T = totalTarget();
+    animateNum($("#svTotal"), balance);
+    $("#svOf").textContent = `of ${money(T)}`;
+    $("#svPct").textContent = Math.min(100, Math.floor((balance / T) * 100)) + "%";
+    const a = (startBalance() / T) * 100;
+    $("#jbStart").style.width = a + "%";
+    $("#jbNew").style.left = a + "%";
+    $("#jbNew").style.width = (Math.max(0, Math.min(period, periodTarget())) / T) * 100 + "%";
+    $("#jbPace").style.left = ((startBalance() + plan) / T) * 100 + "%";
+    $("#svStart").textContent = money(startBalance());
+    $("#svPeriod").textContent = `${money2(period)} of ${money(periodTarget())}`;
+    $("#svPace").innerHTML = planDate < C.startDate ? "The plan starts today."
+      : Math.abs(diff) < 0.5 ? "➖ Right on plan."
+      : diff > 0 ? `<span class="good">▲ ${money(diff)} ahead of plan</span>` : `<span class="bad">▼ ${money(-diff)} behind plan</span>`;
+    const left = Math.max(0, periodTarget() - period);
+    const daysLeft = TOTAL - (DATES.indexOf(planDate) + 1);
+    $("#svLeft").textContent = left <= 0 ? "🎉 Savings target reached."
+      : daysLeft > 0 ? `${money(left)} left to save: ${money2(Math.ceil((left / daysLeft) * 100) / 100)} a day for the ${daysLeft} days remaining.`
+      : `${money(left)} left to save.`;
+    let g = 0, y = 0, r = 0;
+    DATES.forEach((d) => { if (d > tdy) return; const t = tierOf((S.get(d) || {}).saved); if (t === "green") g++; else if (t === "yellow") y++; else if (t === "red") r++; });
+    $("#tcG").textContent = g; $("#tcY").textContent = y; $("#tcR").textContent = r;
+  }
+
+  function onSaved(oldV, newV, balBefore) {
+    if (newV == null) return;
+    const piggy = $("#piggySvg"), card = $("#saveCard");
+    if (newV > (oldV || 0)) retrigger(piggy, "drop");
+    const t0 = tierOf(oldV), t1 = tierOf(newV);
+    setTimeout(() => {
+      if (t1 !== t0) {
+        if (t1 === "green") {
+          retrigger(card, "bump");
+          FX.fromEl(piggy, { colors: ["#2F9E44", "#8CE99A", "#FFD43B", "#FFFFFF"], emoji: ["💰", "💵", "🪙", "🐷"], count: 110 });
+          FX.sound("goal");
+          FX.toast(`Saved ${money2(newV)}! Goal hit`, newV > SV.daily ? `${money2(newV - SV.daily)} extra in the bank` : "Right on target for today", "💰");
+          sayMascot("Cha-ching! Piggy is happy 🐷💰");
+        } else if (t1 === "yellow") {
+          retrigger(card, "bump");
+          FX.fromEl(piggy, { colors: ["#F59F00", "#FFD43B", "#FFFFFF"], emoji: ["🪙"], count: 55, power: 9 });
+          FX.sound("goal");
+          FX.toast(`Partial win: ${money2(newV)}`, `${money2(SV.daily - newV)} more hits the full ${money(SV.daily)}`, "🟡");
+        } else {
+          retrigger(piggy, "sad");
+          FX.toast(`${money2(newV)} saved`, `Under ${money(SV.partialMin)} today. ${money2(SV.partialMin - newV)} more makes it a partial win.`, "🔴");
+        }
+      }
+      const balAfter = startBalance() + savedThrough(S.todayISO());
+      if (balBefore < totalTarget() && balAfter >= totalTarget()) { celebrateSavingsTarget(balAfter); return; }
+      const stp = 1000;
+      if (balAfter > balBefore && Math.floor(balAfter / stp) > Math.floor(balBefore / stp)) {
+        setTimeout(() => {
+          FX.rain(["💵", "💰", "🪙"], 45);
+          FX.sound("badge");
+          FX.toast(`${money(Math.floor(balAfter / stp) * stp)} saved in total!`, `${money(Math.max(0, totalTarget() - balAfter))} to go`, "🏦");
+        }, 700);
+      }
+    }, 900);
+  }
+
+  function celebrateSavingsTarget(bal) {
+    $("#medalBig").innerHTML = FX.medal({ icon: "🏦", color: "#8CE99A", ribbon: ["#2F9E44", "#FFD43B"], label: "SAVED" });
+    $("#celebrateTitle").textContent = "Savings target reached!";
+    $("#celebrateText").textContent = `${money(bal)} saved. The ${money(totalTarget())} goal is done.`;
+    const dlg = $("#celebrate");
+    if (!dlg.open) dlg.showModal();
+    FX.sound("perfect");
+    FX.rain(["💵", "💰", "🪙", "💎", "🐷", "🎉"], 90);
+    FX.burst(innerWidth / 2, innerHeight / 2.4, { count: 160, power: 15 });
   }
 
   /* =============================================================
@@ -572,6 +894,8 @@
   function commit(patch) {
     if (isFuture(sel)) return;
     const before = S.evaluate(sel, S.get(sel));
+    const savedBefore = (S.get(sel) || {}).saved ?? null;
+    const balBefore = startBalance() + savedThrough(S.todayISO());
     S.setEntry(sel, patch);
     const after = S.evaluate(sel, S.get(sel));
     renderDay();
@@ -582,6 +906,7 @@
         setTimeout(() => celebrateMetric(m), delay); delay += 350;
       }
     });
+    if ("saved" in patch) onSaved(savedBefore, (S.get(sel) || {}).saved ?? null, balBefore);
     if (after.perfect && !before.perfect) setTimeout(celebratePerfect, delay + 500);
     setTimeout(() => checkBadges(true), delay + 900);
   }
@@ -664,6 +989,8 @@
 
   function legend(key) {
     const c = { calories: "#F76707", steps: "#0CA678", water: "#1C7ED6" }[key];
+    if (key === "savings") return `<span><i style="background:#2F9E44"></i>${money(SV.daily)}+ goal hit</span><span><i style="background:#F59F00"></i>${money(SV.partialMin)}–${money(SV.daily - 1)} partial</span><span><i style="background:#E03131"></i>Under ${money(SV.partialMin)}</span><span><i class="sw-line"></i>${money(SV.daily)} goal</span><span><i class="sw-trend"></i>7-day average</span>`;
+    if (key === "savecum") return `<span><i class="sw-trend" style="border-color:#2F9E44"></i>Saved since ${fmtDate(C.startDate, { day: "numeric", month: "short" })}</span><span><i class="sw-line"></i>Plan (${money2(Math.round(planPerDay() * 100) / 100)}/day)</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
     if (key === "weight") return `<span><i class="sw-dot"></i>Weigh-in</span><span><i class="sw-trend" style="border-color:#0B7285"></i>Smoothed trend</span><span><i class="sw-line" style="border-color:#2B8A3E"></i>Goal weight</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
     if (key === "score") return `<span>📈 Goals hit per day (0–5)</span><span>⭐ Perfect day</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
     const bandTxt = key === "calories" ? "Target range (±100)" : "Goal to stretch goal";
@@ -674,7 +1001,7 @@
       <span><i class="sw-line"></i>${lineTxt}</span>
       <span><i class="sw-trend"></i>7-day average</span>`;
   }
-  ["calories", "steps", "water", "score", "weight"].forEach((k) => ($(`[data-legend="${k}"]`).innerHTML = legend(k)));
+  ["calories", "steps", "water", "score", "weight", "savings", "savecum"].forEach((k) => ($(`[data-legend="${k}"]`).innerHTML = legend(k)));
 
   function renderCharts(quiet) {
     const ds = rangeDates();
@@ -758,13 +1085,7 @@
       const s = stripState(d, evs[i], S.get(d) || {});
       return `<button type="button" class="s ${s}" data-date="${d}" data-tt="${sTxt[s]}" aria-label="${shortLbl(d)}: ${sTxt[s]}">${sIcon[s]}</button>`;
     }).join("")}</div>`;
-    const dPast = past.filter((x) => !x.ev.t.dopamineAllowed && x.e.dopamine != null);
-    const st = computeStats();
-    $("#chDope").insertAdjacentHTML("beforeend", `<div class="strip-stats">
-      <div><b>${dPast.filter((x) => x.e.dopamine === false).length}</b><span>clean days</span></div>
-      <div><b>${dPast.filter((x) => x.e.dopamine === true).length}</b><span>slips</span></div>
-      <div><b>${st.monkCurrent}</b><span>current clean streak</span></div>
-      <div><b>${st.monkBest}</b><span>best clean streak</span></div></div>`);
+
     $$("#chDope .s").forEach((b) => {
       b.addEventListener("pointerenter", (ev) => CH.tip.show(tipHead(b.dataset.date) + `<div>${b.dataset.tt}</div>`, ev));
       b.addEventListener("pointerleave", () => CH.tip.hide());
@@ -782,6 +1103,37 @@
       { label: "Water", icon: "💧", color: "#1C7ED6", value: rate(lg, "water") },
       { label: "Clean", icon: "📵", color: "#D6336C", value: rate(lg.filter((x) => !x.ev.t.dopamineAllowed), "dopamine") }
     ], { quiet });
+
+    /* savings */
+    const svRows = ds.map((d) => {
+      const v = d <= tdy ? (S.get(d) || {}).saved ?? null : null;
+      return { date: d, short: shortLbl(d), actual: v, target: SV.daily, lo: SV.partialMin, hi: SV.daily, ok: true, tier: tierOf(v) };
+    });
+    CH.metric($("#chSave"), svRows, {
+      name: "Savings", color: "#F59F00", prefix: "$", barColor: (r) => TIER[r.tier].color, todayIndex, quiet,
+      tip: (r, ma) => tipHead(r.date) + row("Saved", r.actual == null ? "—" : money2(r.actual)) + row("Goal", money(SV.daily))
+        + row("7-day avg", ma == null ? "—" : money2(Math.round(ma * 100) / 100))
+        + (r.tier ? `<div class="${r.tier === "red" ? "tt-no" : "tt-ok"}">${TIER[r.tier].icon} ${TIER[r.tier].label}</div>` : "")
+    });
+    const svIn = svRows.filter((r) => r.actual != null);
+    $("#saveSum").textContent = svIn.length
+      ? `${svIn.filter((r) => r.tier === "green").length} goal days, ${svIn.filter((r) => r.tier === "yellow").length} partial, ${svIn.filter((r) => r.tier === "red").length} under ${money(SV.partialMin)}, ${money2(Math.round((sum(svIn.map((r) => r.actual)) / svIn.length) * 100) / 100)} a day on average`
+      : `${money(SV.daily)} a day is the goal; ${money(SV.partialMin)}+ is a partial win`;
+
+    let cum = 0;
+    const cumMap = {};
+    for (const d of DATES) { if (d > tdy) break; cum += (S.get(d) || {}).saved || 0; cumMap[d] = Math.round(cum * 100) / 100; }
+    const anySaved = DATES.some((d) => d <= tdy && (S.get(d) || {}).saved != null);
+    const cumRows = ds.map((d) => ({ date: d, short: shortLbl(d), cum: cumMap[d] ?? null, plan: planThrough(d), v: d <= tdy ? (S.get(d) || {}).saved ?? null : null }));
+    CH.progress($("#chSaveCum"), cumRows, {
+      name: "Savings vs plan", color: "#2F9E44", prefix: "$", any: anySaved, todayIndex, quiet,
+      emptyText: "Log your first savings on the Today card",
+      tip: (r) => tipHead(r.date) + row("Saved that day", r.v == null ? "—" : money2(r.v))
+        + row("Since Dec 1", r.cum == null ? "upcoming" : money2(r.cum)) + row("Plan", money(r.plan))
+        + (r.cum == null ? "" : r.cum >= r.plan ? `<div class="tt-ok">▲ ${money(r.cum - r.plan)} ahead</div>` : `<div class="tt-no">▼ ${money(r.plan - r.cum)} behind</div>`)
+    });
+    const per = savedThrough(tdy);
+    $("#saveCumSum").textContent = `${money(startBalance() + per)} in total. ${money2(per)} of ${money(periodTarget())} saved since ${fmtDate(C.startDate, { day: "numeric", month: "short" })}`;
 
     /* weight */
     const u = unit(), gKg = wGoal();
@@ -818,14 +1170,16 @@
     const cells = DATES.map((d) => {
       const ev = S.evaluate(d, S.get(d));
       const kg = (S.get(d) || {}).weight ?? null;
-      return { date: d, dateObj: S.parse(d), future: d > tdy, hits: ev.logged ? ev.hits : null, perfect: ev.perfect, today: d === tdy, selected: d === sel, ev, kg, weighed: kg != null && d <= tdy };
+      const saved = d <= tdy ? (S.get(d) || {}).saved ?? null : null;
+      return { date: d, dateObj: S.parse(d), future: d > tdy, hits: ev.logged ? ev.hits : null, perfect: ev.perfect, today: d === tdy, selected: d === sel, ev, kg, saved, weighed: kg != null && d <= tdy };
     });
     CH.heatmap($("#heatmap"), cells, {
       animate,
       label: (c) => `${shortLbl(c.date)}: ${c.future ? "upcoming" : c.hits == null ? "not logged" : c.hits + " of 5 goals"}`,
       tip: (c) => tipHead(c.date) + (c.future ? `<div>Upcoming</div>` : c.hits == null ? `<div>Not logged</div>`
         : row("Goals hit", `${c.hits} / 5`) + `<div>${METRICS.map((m) => (c.ev.res[m.key] ? m.icon : "▫️")).join(" ")}</div>` + (c.perfect ? `<div class="tt-ok">⭐ Perfect day</div>` : ""))
-        + (c.weighed ? row("⚖️ Weigh-in", `${fmtW(c.kg)} ${unit()}`) : ""),
+        + (c.weighed ? row("⚖️ Weigh-in", `${fmtW(c.kg)} ${unit()}`) : "")
+        + (c.saved != null ? row("💰 Saved", `${money2(c.saved)} ${TIER[tierOf(c.saved)].icon}`) : ""),
       onPick: pickDay
     });
   }
@@ -834,7 +1188,7 @@
     sel = clampD(d);
     renderDay();
     renderHeatmap(false);
-    $("#today").scrollIntoView({ behavior: FX.reduce ? "auto" : "smooth" });
+    $("#daybar").scrollIntoView({ behavior: FX.reduce ? "auto" : "smooth", block: "start" });
   }
 
   /* =============================================================
@@ -888,15 +1242,15 @@
     const [key, d] = b.dataset.add.split(":");
     const delta = parseFloat(d);
     const cur = (S.get(sel) || {})[key] || 0;
-    const next = Math.max(0, key === "water" ? Math.round((cur + delta) * 100) / 100 : Math.round(cur + delta));
+    const next = Math.max(0, key === "water" || key === "saved" ? Math.round((cur + delta) * 100) / 100 : Math.round(cur + delta));
     FX.sound("click");
     const a = Math.abs(delta);
-    const label = key === "water" ? (a < 1 ? `${a * 1000} ml` : `${a} L`) : a >= 1000 ? `${a / 1000}k` : `${a}`;
+    const label = key === "saved" ? `$${a}` : key === "water" ? (a < 1 ? `${a * 1000} ml` : `${a} L`) : a >= 1000 ? `${a / 1000}k` : `${a}`;
     floatText(b, `${delta > 0 ? "+" : "−"}${label}`, getComputedStyle(b.closest(".card")).getPropertyValue("--c"));
     commit({ [key]: next });
   }));
 
-  const inputMap = { "#calInput": ["calories", (v) => Math.round(v)], "#stepsInput": ["steps", (v) => Math.round(v)], "#waterInput": ["water", (v) => Math.round(v * 100) / 100] };
+  const inputMap = { "#calInput": ["calories", (v) => Math.round(v)], "#stepsInput": ["steps", (v) => Math.round(v)], "#waterInput": ["water", (v) => Math.round(v * 100) / 100], "#saveInput": ["saved", (v) => Math.round(v * 100) / 100] };
   Object.entries(inputMap).forEach(([q, [key, norm]]) => {
     const el = $(q);
     let t = null;
@@ -916,6 +1270,14 @@
   $$("[data-clear]").forEach((b) => b.addEventListener("click", () => {
     const k = b.dataset.clear;
     commit(k === "workout" ? { workoutDone: null, workoutType: null } : { [k]: null });
+  }));
+
+  $$("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    const [k, raw] = b.dataset.set.split(":");
+    const v = raw === "goal" ? SV.daily : parseFloat(raw);
+    FX.sound("click");
+    floatText(b, money(v), "#2F9E44");
+    commit({ [k]: v });
   }));
 
   const wIn = $("#wInput");
@@ -1000,7 +1362,7 @@
   soundBtn.addEventListener("click", () => { S.setPrefs({ muted: !(S.prefs().muted === true) }); paintSound(); FX.sound("click"); });
   paintSound();
 
-  $("#syncPill").addEventListener("click", () => $("#data").scrollIntoView({ behavior: "smooth" }));
+  $("#syncPill").addEventListener("click", () => { location.hash = "data"; });
 
   $("#exportBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(S.exportObj(), null, 2) + "\n"], { type: "application/json" });
@@ -1067,5 +1429,6 @@
   await S.load();
   sel = today();
   renderAll();
+  showTab(location.hash.slice(1) || "dashboard", true);
   document.body.classList.add("ready");
 })();

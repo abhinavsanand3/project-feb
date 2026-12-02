@@ -32,7 +32,7 @@
   </div>
 
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Project Feb home">
+    <a class="brand" href="#dashboard" aria-label="Project Feb home">
       <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
         <rect x="3" y="7" width="42" height="38" rx="9" fill="#FFD43B" stroke="#182039" stroke-width="3"/>
         <rect x="3" y="7" width="42" height="11" rx="5" fill="#F76707" stroke="#182039" stroke-width="3"/>
@@ -41,430 +41,608 @@
       </svg>
       <span>Project Feb</span>
     </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#today">Today</a>
-      <a href="#trends">Trends</a>
-      <a href="#calendar">Calendar</a>
-      <a href="#badges">Badges</a>
-      <a href="#data">Data</a>
-    </nav>
     <div class="top-actions">
       <button class="sync-pill" id="syncPill" type="button" title="Data status">
         <span class="dot"></span><span class="txt">Saved on this device</span>
       </button>
       <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" title="Sound effects">🔊</button>
     </div>
+    <nav class="tabbar" id="tabbar" aria-label="Sections">
+      <a class="tab" href="#dashboard" data-tab="dashboard" style="--c:var(--ink)"><span class="ti" aria-hidden="true">🏠</span><span>Dashboard</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#calories" data-tab="calories" style="--c:var(--cal)"><span class="ti" aria-hidden="true">🔥</span><span>Calories</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#workout" data-tab="workout" style="--c:var(--wo)"><span class="ti" aria-hidden="true">🏋️</span><span>Workout</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#steps" data-tab="steps" style="--c:var(--steps)"><span class="ti" aria-hidden="true">👟</span><span>Steps</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#water" data-tab="water" style="--c:var(--water)"><span class="ti" aria-hidden="true">💧</span><span>Water</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#dopamine" data-tab="dopamine" style="--c:var(--dope)"><span class="ti" aria-hidden="true">📵</span><span>Dopamine</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#weight" data-tab="weight" style="--c:var(--weight)"><span class="ti" aria-hidden="true">⚖️</span><span>Weight</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#savings" data-tab="savings" style="--c:#2F9E44"><span class="ti" aria-hidden="true">💰</span><span>Savings</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#badges" data-tab="badges" style="--c:var(--gold)"><span class="ti" aria-hidden="true">🏅</span><span>Badges</span><i class="st" aria-hidden="true"></i></a>
+      <a class="tab" href="#data" data-tab="data" style="--c:var(--ink-2)"><span class="ti" aria-hidden="true">💾</span><span>Data</span><i class="st" aria-hidden="true"></i></a>
+    </nav>
   </header>
 
   <main>
-    <!-- ================= HERO ================= -->
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <h1>Five habits a day until 19 February</h1>
-        <div class="countdown" id="countdown" aria-live="off">
-          <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="d">00</span></div><span>days</span></div>
-          <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="h">00</span></div><span>hours</span></div>
-          <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="m">00</span></div><span>minutes</span></div>
-          <div class="cd-unit"><div class="cd-tile sec"><span class="cd-num" data-u="s">00</span></div><span>seconds</span></div>
-        </div>
-        <p class="hero-sub" id="heroSub">left until Friday, 19 February 2027</p>
-      </div>
-
-      <div class="mascot-wrap">
-        <div class="bubble" id="bubble">Let's get today's goals done.</div>
-        <svg class="mascot" id="mascot" viewBox="0 0 200 200" aria-label="Mascot" role="img">
-          <ellipse cx="100" cy="186" rx="56" ry="8" fill="#182039" opacity=".15"/>
-          <g class="m-body">
-            <path d="M40 112c-14-6-22 4-18 14" stroke="#182039" stroke-width="7" fill="none" stroke-linecap="round" class="m-arm-l"/>
-            <g class="m-arm-r">
-              <path d="M160 112c14-10 18-30 12-44" stroke="#182039" stroke-width="7" fill="none" stroke-linecap="round"/>
-              <path d="M172 68V28" stroke="#182039" stroke-width="5" stroke-linecap="round"/>
-              <path d="M172 30l26 8-26 9z" fill="#F76707" stroke="#182039" stroke-width="4" stroke-linejoin="round"/>
-            </g>
-            <path d="M100 30c44 0 66 34 66 76 0 44-28 70-66 70s-66-26-66-70c0-42 22-76 66-76z" fill="#FFD43B" stroke="#182039" stroke-width="6"/>
-            <path d="M58 70c8-16 22-24 40-26" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>
-            <ellipse cx="66" cy="124" rx="12" ry="7" fill="#FF8787" opacity=".7"/>
-            <ellipse cx="134" cy="124" rx="12" ry="7" fill="#FF8787" opacity=".7"/>
-            <g class="m-eyes">
-              <ellipse cx="78" cy="102" rx="9" ry="12" fill="#182039"/>
-              <ellipse cx="122" cy="102" rx="9" ry="12" fill="#182039"/>
-              <circle cx="81" cy="97" r="3.5" fill="#fff"/>
-              <circle cx="125" cy="97" r="3.5" fill="#fff"/>
-            </g>
-            <path id="mouth" d="M84 132q16 14 32 0" stroke="#182039" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <path d="M70 176v8M130 176v8" stroke="#182039" stroke-width="7" stroke-linecap="round"/>
-          </g>
-        </svg>
-      </div>
-
-      <div class="journey">
-        <div class="journey-head">
-          <strong id="journeyDay">Day 1 of 81</strong>
-          <span id="journeyPct">0% of the way</span>
-        </div>
-        <div class="track" id="track">
-          <div class="track-fill" id="trackFill"></div>
-          <div class="track-marks" id="trackMarks"></div>
-          <span class="runner" id="runner" aria-hidden="true">🏃</span>
-          <span class="finish" aria-hidden="true">🏁</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= KPIs ================= -->
-    <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
-
-    <!-- ================= TODAY ================= -->
-    <section class="today" id="today">
-      <div class="today-head">
-        <div class="day-nav">
-          <button class="icon-btn" id="prevDay" type="button" aria-label="Previous day">◀</button>
-          <div class="day-title">
-            <h2 id="dayTitle">Today</h2>
-            <p id="daySub">Day 1 · Training day</p>
+    <div class="panel" data-tab="dashboard" style="--c:var(--ink);--tint:#fff">
+      <!-- ================= HERO ================= -->
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Five habits a day until 19 February</h1>
+          <div class="countdown" id="countdown" aria-live="off">
+            <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="d">00</span></div><span>days</span></div>
+            <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="h">00</span></div><span>hours</span></div>
+            <div class="cd-unit"><div class="cd-tile"><span class="cd-num" data-u="m">00</span></div><span>minutes</span></div>
+            <div class="cd-unit"><div class="cd-tile sec"><span class="cd-num" data-u="s">00</span></div><span>seconds</span></div>
           </div>
-          <button class="icon-btn" id="nextDay" type="button" aria-label="Next day">▶</button>
-          <button class="chip-btn" id="jumpToday" type="button">Jump to today</button>
+          <p class="hero-sub" id="heroSub">left until Friday, 19 February 2027</p>
         </div>
-        <div class="day-score" id="dayScore">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="50" class="ring-bg"/>
-            <circle cx="60" cy="60" r="50" class="ring-fg" id="scoreRing" pathLength="100"/>
+
+        <div class="mascot-wrap">
+          <div class="bubble" id="bubble">Let's get today's goals done.</div>
+          <svg class="mascot" id="mascot" viewBox="0 0 200 200" aria-label="Mascot" role="img">
+            <ellipse cx="100" cy="186" rx="56" ry="8" fill="#182039" opacity=".15"/>
+            <g class="m-body">
+              <path d="M40 112c-14-6-22 4-18 14" stroke="#182039" stroke-width="7" fill="none" stroke-linecap="round" class="m-arm-l"/>
+              <g class="m-arm-r">
+                <path d="M160 112c14-10 18-30 12-44" stroke="#182039" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <path d="M172 68V28" stroke="#182039" stroke-width="5" stroke-linecap="round"/>
+                <path d="M172 30l26 8-26 9z" fill="#F76707" stroke="#182039" stroke-width="4" stroke-linejoin="round"/>
+              </g>
+              <path d="M100 30c44 0 66 34 66 76 0 44-28 70-66 70s-66-26-66-70c0-42 22-76 66-76z" fill="#FFD43B" stroke="#182039" stroke-width="6"/>
+              <path d="M58 70c8-16 22-24 40-26" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/>
+              <ellipse cx="66" cy="124" rx="12" ry="7" fill="#FF8787" opacity=".7"/>
+              <ellipse cx="134" cy="124" rx="12" ry="7" fill="#FF8787" opacity=".7"/>
+              <g class="m-eyes">
+                <ellipse cx="78" cy="102" rx="9" ry="12" fill="#182039"/>
+                <ellipse cx="122" cy="102" rx="9" ry="12" fill="#182039"/>
+                <circle cx="81" cy="97" r="3.5" fill="#fff"/>
+                <circle cx="125" cy="97" r="3.5" fill="#fff"/>
+              </g>
+              <path id="mouth" d="M84 132q16 14 32 0" stroke="#182039" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M70 176v8M130 176v8" stroke="#182039" stroke-width="7" stroke-linecap="round"/>
+            </g>
           </svg>
-          <div class="score-txt"><strong id="scoreNum">0/5</strong><span>goals hit</span></div>
-          <div class="pips" id="pips"></div>
         </div>
-      </div>
 
-      <div class="cards">
-        <!-- CALORIES -->
-        <article class="card" data-metric="calories" style="--c:var(--cal);--tint:var(--cal-t)">
-          <header class="card-h">
-            <span class="ico flame">🔥</span>
-            <h3>Calories</h3>
-            <span class="goal" id="calGoal">Goal 1,850</span>
-            <button class="clear" type="button" data-clear="calories" title="Clear calories">↺</button>
-          </header>
-          <div class="gauge">
-            <svg viewBox="0 0 200 200" aria-hidden="true">
-              <circle cx="100" cy="100" r="80" class="g-bg"/>
-              <circle cx="100" cy="100" r="80" class="g-zone" id="calZone" pathLength="100"/>
-              <circle cx="100" cy="100" r="80" class="g-fg" id="calRing" pathLength="100"/>
-            </svg>
-            <div class="gauge-c"><strong id="calVal">0</strong><span>kcal</span></div>
+        <div class="journey">
+          <div class="journey-head">
+            <strong id="journeyDay">Day 1 of 81</strong>
+            <span id="journeyPct">0% of the way</span>
           </div>
-          <div class="input-row">
-            <button type="button" class="step" data-add="calories:-50">−50</button>
-            <input id="calInput" type="number" inputmode="numeric" min="0" step="10" placeholder="kcal eaten" aria-label="Calories eaten">
-            <button type="button" class="step" data-add="calories:50">+50</button>
+          <div class="track" id="track">
+            <div class="track-fill" id="trackFill"></div>
+            <div class="track-marks" id="trackMarks"></div>
+            <span class="runner" id="runner" aria-hidden="true">🏃</span>
+            <span class="finish" aria-hidden="true">🏁</span>
           </div>
-          <div class="quick">
-            <button type="button" data-add="calories:150">🍌 +150</button>
-            <button type="button" data-add="calories:350">🥗 +350</button>
-            <button type="button" data-add="calories:600">🍗 +600</button>
-          </div>
-          <p class="status" id="calStatus"></p>
-          <div class="stamp">Goal hit!</div>
-        </article>
-
-        <!-- WORKOUT -->
-        <article class="card" data-metric="workout" style="--c:var(--wo);--tint:var(--wo-t)">
-          <header class="card-h">
-            <span class="ico">🏋️</span>
-            <h3>Workout</h3>
-            <span class="goal" id="woGoal">Push day</span>
-            <button class="clear" type="button" data-clear="workout" title="Clear workout">↺</button>
-          </header>
-          <div class="wo-visual" id="woVisual">
-            <svg class="dumbbell" viewBox="0 0 220 110" aria-hidden="true">
-              <g class="db">
-                <rect x="40" y="49" width="140" height="12" rx="6" fill="#ADB5BD" stroke="#182039" stroke-width="4"/>
-                <rect x="22" y="22" width="22" height="66" rx="7" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
-                <rect x="6" y="32" width="18" height="46" rx="6" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
-                <rect x="176" y="22" width="22" height="66" rx="7" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
-                <rect x="196" y="32" width="18" height="46" rx="6" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
-              </g>
-            </svg>
-            <div class="rest-art" aria-hidden="true"><span class="moon">🌙</span><span class="z z1">z</span><span class="z z2">z</span><span class="z z3">Z</span><span class="couch">🛋️</span></div>
-          </div>
-          <label class="field">
-            <span>Split</span>
-            <select id="woType">
-              <option value="push">💪 Push day</option>
-              <option value="pull">🧗 Pull day</option>
-              <option value="legs">🦵 Legs day</option>
-            </select>
-          </label>
-          <div class="seg" role="group" aria-label="Workout done?">
-            <button type="button" data-wo="1">✅ Done</button>
-            <button type="button" data-wo="0">❌ Not done</button>
-          </div>
-          <p class="status" id="woStatus"></p>
-          <div class="stamp">Goal hit!</div>
-        </article>
-
-        <!-- STEPS -->
-        <article class="card" data-metric="steps" style="--c:var(--steps);--tint:var(--steps-t)">
-          <header class="card-h">
-            <span class="ico">👟</span>
-            <h3>Steps</h3>
-            <span class="goal" id="stepsGoal">12k–15k</span>
-            <button class="clear" type="button" data-clear="steps" title="Clear steps">↺</button>
-          </header>
-          <div class="big-num"><strong id="stepsVal">0</strong><span>steps</span></div>
-          <div class="steps-track" id="stepsTrack">
-            <div class="st-band" id="stBand"></div>
-            <div class="st-fill" id="stFill"></div>
-            <span class="st-shoe" id="stShoe">👟</span>
-            <span class="st-lbl st-min" id="stMin">12k</span>
-            <span class="st-lbl st-max" id="stMax">15k</span>
-          </div>
-          <div class="input-row">
-            <button type="button" class="step" data-add="steps:-500">−500</button>
-            <input id="stepsInput" type="number" inputmode="numeric" min="0" step="100" placeholder="steps walked" aria-label="Steps walked">
-            <button type="button" class="step" data-add="steps:500">+500</button>
-          </div>
-          <div class="quick">
-            <button type="button" data-add="steps:1000">🚶 +1k</button>
-            <button type="button" data-add="steps:2500">🐕 +2.5k</button>
-            <button type="button" data-add="steps:5000">🏞️ +5k</button>
-          </div>
-          <p class="status" id="stepsStatus"></p>
-          <div class="stamp">Goal hit!</div>
-        </article>
-
-        <!-- WATER -->
-        <article class="card" data-metric="water" style="--c:var(--water);--tint:var(--water-t)">
-          <header class="card-h">
-            <span class="ico">💧</span>
-            <h3>Water</h3>
-            <span class="goal">4–5 L</span>
-            <button class="clear" type="button" data-clear="water" title="Clear water">↺</button>
-          </header>
-          <div class="water-wrap">
-            <svg class="glass" viewBox="0 0 120 160" aria-hidden="true">
-              <defs>
-                <clipPath id="glassClip"><path d="M16 8h88l-10 140q-1 6-7 6H33q-6 0-7-6z"/></clipPath>
-              </defs>
-              <g clip-path="url(#glassClip)">
-                <rect x="0" y="0" width="120" height="160" fill="#E7F5FF"/>
-                <g id="waterLevel" class="water-level" style="transform:translateY(154px)">
-                  <path class="wave w2" d="M-120 6q15-8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V200h-240z" fill="#74C0FC"/>
-                  <path class="wave w1" d="M-120 6q15 8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V200h-240z" fill="#1C7ED6"/>
-                  <circle class="bub b1" cx="40" cy="60" r="3" fill="#fff" opacity=".7"/>
-                  <circle class="bub b2" cx="70" cy="80" r="2.5" fill="#fff" opacity=".7"/>
-                  <circle class="bub b3" cx="56" cy="40" r="2" fill="#fff" opacity=".7"/>
-                </g>
-              </g>
-              <line x1="10" x2="110" y1="37" y2="37" class="goal-line"/>
-              <text x="112" y="34" class="goal-txt" text-anchor="end">4 L</text>
-              <path d="M16 8h88l-10 140q-1 6-7 6H33q-6 0-7-6z" fill="none" stroke="#182039" stroke-width="5" stroke-linejoin="round"/>
-              <path d="M28 22l6 110" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-            </svg>
-            <div class="water-side">
-              <div class="big-num"><strong id="waterVal">0</strong><span>litres</span></div>
-              <div class="quick col">
-                <button type="button" data-add="water:0.25">🥛 +250 ml</button>
-                <button type="button" data-add="water:0.5">🍶 +500 ml</button>
-                <button type="button" data-add="water:1">🫗 +1 L</button>
-                <button type="button" data-add="water:-0.25">↩️ −250 ml</button>
+        </div>
+      </section>
+      <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+      <div class="slot" data-slot="daybar">
+        <div class="today-head" id="daybar">
+                <div class="day-nav">
+                  <button class="icon-btn" id="prevDay" type="button" aria-label="Previous day">◀</button>
+                  <div class="day-title">
+                    <h2 id="dayTitle">Today</h2>
+                    <p id="daySub">Day 1 · Training day</p>
+                  </div>
+                  <button class="icon-btn" id="nextDay" type="button" aria-label="Next day">▶</button>
+                  <button class="chip-btn" id="jumpToday" type="button">Jump to today</button>
+                </div>
+                <div class="day-score" id="dayScore">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle cx="60" cy="60" r="50" class="ring-bg"/>
+                    <circle cx="60" cy="60" r="50" class="ring-fg" id="scoreRing" pathLength="100"/>
+                  </svg>
+                  <div class="score-txt"><strong id="scoreNum">0/5</strong><span>goals hit</span></div>
+                  <div class="pips" id="pips"></div>
+                </div>
               </div>
-            </div>
-          </div>
-          <div class="input-row single">
-            <input id="waterInput" type="number" inputmode="decimal" min="0" step="0.25" placeholder="litres drunk" aria-label="Litres of water">
-          </div>
-          <p class="status" id="waterStatus"></p>
-          <div class="stamp">Goal hit!</div>
-        </article>
-
-        <!-- DOPAMINE -->
-        <article class="card" data-metric="dopamine" style="--c:var(--dope);--tint:var(--dope-t)">
-          <header class="card-h">
-            <span class="ico">📵</span>
-            <h3>Cheap dopamine</h3>
-            <span class="goal" id="dopeGoal">Avoid today</span>
-            <button class="clear" type="button" data-clear="dopamine" title="Clear answer">↺</button>
-          </header>
-          <div class="dope-art" id="dopeArt" aria-hidden="true">
-            <span class="d-item i1">📱</span><span class="d-item i2">🍩</span><span class="d-item i3">🎮</span><span class="d-item i4">🍿</span>
-            <span class="d-zen">🧘</span>
-          </div>
-          <p class="q">Did you have cheap dopamine today?</p>
-          <div class="seg" role="group" aria-label="Cheap dopamine today?">
-            <button type="button" data-dope="0">🧘 No, stayed clean</button>
-            <button type="button" data-dope="1">📱 Yes, gave in</button>
-          </div>
-          <p class="status" id="dopeStatus"></p>
-          <div class="stamp">Goal hit!</div>
-        </article>
-
-        <!-- DAY BADGE -->
+      </div>
+      <div class="dash-grid">
+        <div>
+          <div class="sec-head small"><h2>Today at a glance</h2><p>Tap a tile to open that tab</p></div>
+          <div class="glance" id="glance"></div>
+        </div>
         <article class="card day-badge" id="dayBadge" aria-live="polite"></article>
-
-        <!-- WEIGH-IN (optional, any day) -->
-        <article class="card weigh" id="weighCard" data-metric="weight" style="--c:var(--weight);--tint:var(--weight-t)">
-          <header class="card-h">
-            <span class="ico">⚖️</span>
-            <h3>Weigh-in</h3>
-            <span class="goal">Any day, optional</span>
-            <div class="unit-toggle" role="group" aria-label="Weight unit">
-              <button type="button" data-unit="kg">kg</button>
-              <button type="button" data-unit="lb">lb</button>
-            </div>
-            <button class="clear" type="button" data-clear="weight" title="Clear this day's weigh-in">↺</button>
-          </header>
-          <div class="weigh-grid">
-            <div class="scale-box">
-              <svg class="scale idle" id="scaleSvg" viewBox="0 0 220 210" aria-hidden="true">
-                <defs><clipPath id="dialClip"><rect x="38" y="36" width="144" height="58" rx="12"/></clipPath></defs>
-                <ellipse cx="110" cy="202" rx="88" ry="7" fill="#182039" opacity=".12"/>
-                <g class="sc-body">
-                  <rect x="12" y="14" width="196" height="182" rx="42" fill="var(--weight-t)" stroke="#182039" stroke-width="5"/>
-                  <path d="M40 186h140" stroke="#182039" stroke-width="3" opacity=".12" stroke-linecap="round"/>
-                  <rect x="36" y="34" width="148" height="62" rx="14" fill="#fff" stroke="#182039" stroke-width="4"/>
-                  <g clip-path="url(#dialClip)"><g id="wDisc" class="w-disc"></g></g>
-                  <line x1="110" y1="48" x2="110" y2="94" stroke="#E03131" stroke-width="2" opacity=".55"/>
-                  <path d="M101 35h18l-9 15z" fill="#E03131" stroke="#182039" stroke-width="2.5" stroke-linejoin="round"/>
-                  <g class="feet">
-                    <path d="M84 116c11 0 17 12 16 30s-5 32-15 32-15-12-15-30 3-32 14-32z"/>
-                    <path d="M136 116c-11 0-17 12-16 30s5 32 15 32 15-12 15-30-3-32-14-32z"/>
-                  </g>
-                </g>
-              </svg>
-            </div>
-            <div class="weigh-entry">
-              <div class="big-num"><strong id="wVal">—</strong><span class="w-unit">lb</span></div>
-              <p class="w-delta" id="wDelta"></p>
-              <div class="input-row">
-                <button type="button" class="step" data-wadd="-0.1">−0.1</button>
-                <input id="wInput" type="number" inputmode="decimal" min="0" step="0.1" aria-label="Weight">
-                <button type="button" class="step" data-wadd="0.1">+0.1</button>
-              </div>
-              <div class="quick">
-                <button type="button" data-wadd="-1">−1</button>
-                <button type="button" data-wadd="1">+1</button>
-              </div>
-              <button class="btn primary w-save" id="wSave" type="button">⚖️ Log weigh-in</button>
-            </div>
-            <div class="weigh-stats">
-              <div class="wstats">
-                <div><span>Start</span><b id="wsStart">—</b></div>
-                <div><span>Latest</span><b id="wsCur">—</b></div>
-                <div><span id="wsLowLbl">Lowest</span><b id="wsLow">—</b></div>
-                <div><span>Change</span><b id="wsChg">—</b></div>
-              </div>
-              <div class="w-spark" id="wSpark"></div>
-              <label class="w-goal">🎯 Goal weight
-                <span><input id="wGoalInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"> <span class="w-unit">lb</span></span>
-              </label>
-              <div class="w-goalbar"><div id="wGoalFill"></div><span id="wGoalTxt"></span></div>
-            </div>
-          </div>
-          <div class="stamp" id="wStamp">New low!</div>
-        </article>
       </div>
-    </section>
-
-    <!-- ================= TRENDS ================= -->
-    <section class="trends" id="trends">
-      <div class="sec-head">
-        <h2>Trends</h2>
-        <div class="tabs" role="tablist" aria-label="Date range">
-          <button role="tab" data-range="7">7 days</button>
-          <button role="tab" data-range="30" aria-selected="true">30 days</button>
-          <button role="tab" data-range="all">Whole journey</button>
-        </div>
-      </div>
-
+      <div class="sec-head"><h2>Overall trends</h2><div class="slot" data-slot="range">
+        <div class="tabs" id="rangeTabs" role="tablist" aria-label="Date range">
+                  <button role="tab" data-range="7">7 days</button>
+                  <button role="tab" data-range="30" aria-selected="true">30 days</button>
+                  <button role="tab" data-range="all">Whole journey</button>
+                </div>
+      </div></div>
       <div class="chart-grid">
-        <figure class="chart-card wide" style="--c:var(--cal)">
-          <figcaption><span class="ico">🔥</span><div><h3>Calories, actual vs target</h3><p id="calSum"></p></div></figcaption>
-          <div class="legend" data-legend="calories"></div>
-          <div class="chart" id="chCal"></div>
-        </figure>
-        <figure class="chart-card" style="--c:var(--steps)">
-          <figcaption><span class="ico">👟</span><div><h3>Steps, actual vs target</h3><p id="stepsSum"></p></div></figcaption>
-          <div class="legend" data-legend="steps"></div>
-          <div class="chart" id="chSteps"></div>
-        </figure>
-        <figure class="chart-card" style="--c:var(--water)">
-          <figcaption><span class="ico">💧</span><div><h3>Water, actual vs target</h3><p id="waterSum"></p></div></figcaption>
-          <div class="legend" data-legend="water"></div>
-          <div class="chart" id="chWater"></div>
-        </figure>
         <figure class="chart-card" style="--c:var(--ink)">
-          <figcaption><span class="ico">📈</span><div><h3>Daily score</h3><p id="scoreSum"></p></div></figcaption>
-          <div class="legend" data-legend="score"></div>
-          <div class="chart" id="chScore"></div>
-        </figure>
+                  <figcaption><span class="ico">📈</span><div><h3>Daily score</h3><p id="scoreSum"></p></div></figcaption>
+                  <div class="legend" data-legend="score"></div>
+                  <div class="chart" id="chScore"></div>
+                </figure>
         <figure class="chart-card" style="--c:var(--ink)">
-          <figcaption><span class="ico">🕸️</span><div><h3>Hit rate by habit</h3><p>Share of logged days each goal was met</p></div></figcaption>
-          <div class="chart" id="chRadar"></div>
-        </figure>
-        <figure class="chart-card" style="--c:var(--wo)">
-          <figcaption><span class="ico">🏋️</span><div><h3>Workouts</h3><p id="woSum"></p></div></figcaption>
-          <div class="chart" id="chWo"></div>
-        </figure>
-        <figure class="chart-card" style="--c:var(--dope)">
-          <figcaption><span class="ico">📵</span><div><h3>Cheap dopamine</h3><p id="dopeSum"></p></div></figcaption>
-          <div class="chart" id="chDope"></div>
-        </figure>
-        <figure class="chart-card wide" style="--c:var(--weight)">
-          <figcaption><span class="ico">⚖️</span><div><h3>Weight</h3><p id="weightSum"></p></div></figcaption>
-          <div class="legend" data-legend="weight"></div>
-          <div class="chart" id="chWeight"></div>
-        </figure>
+                  <figcaption><span class="ico">🕸️</span><div><h3>Hit rate by habit</h3><p>Share of logged days each goal was met</p></div></figcaption>
+                  <div class="chart" id="chRadar"></div>
+                </figure>
       </div>
-    </section>
-
-    <!-- ================= CALENDAR ================= -->
-    <section class="calendar" id="calendar">
-      <div class="sec-head">
-        <h2>The whole journey</h2>
-        <div class="hm-key" aria-hidden="true">
-          <span>0</span><i class="lvl-0"></i><i class="lvl-1"></i><i class="lvl-2"></i><i class="lvl-3"></i><i class="lvl-4"></i><i class="lvl-5"></i><span>5 goals</span><span class="star">⭐ perfect</span><span class="wkey"><i class="wdot"></i>weigh-in</span>
-        </div>
-      </div>
-      <div class="hm-card"><div id="heatmap"></div></div>
-    </section>
-
-    <!-- ================= BADGES ================= -->
-    <section class="badges" id="badges">
-      <div class="sec-head">
-        <h2>Badges</h2>
-        <p id="badgeCount">0 unlocked</p>
-      </div>
-      <div class="badge-grid" id="badgeGrid"></div>
-    </section>
-
-    <!-- ================= DATA ================= -->
-    <section class="data" id="data">
-      <div class="sec-head"><h2>Your data</h2></div>
-      <div class="data-grid">
-        <div class="data-card">
-          <h3>📦 How it's stored</h3>
-          <p>Every entry saves instantly in this browser. The permanent copy is <code>data/progress.json</code> in your GitHub repo, which the site reads on every visit. Sync pushes your entries into that file so they follow you to any device.</p>
-          <p class="muted" id="dataStats"></p>
-        </div>
-        <div class="data-card">
-          <h3>🐙 GitHub sync</h3>
-          <p id="ghState">Not connected yet.</p>
-          <div class="btn-row">
-            <button class="btn primary" id="syncBtn" type="button">Sync now</button>
-            <button class="btn" id="ghBtn" type="button">Connect GitHub</button>
+      <section class="calendar" id="calendar">
+        <div class="sec-head">
+          <h2>The whole journey</h2>
+          <div class="hm-key" aria-hidden="true">
+            <span>0</span><i class="lvl-0"></i><i class="lvl-1"></i><i class="lvl-2"></i><i class="lvl-3"></i><i class="lvl-4"></i><i class="lvl-5"></i><span>5 goals</span><span class="star">⭐ perfect</span><span class="wkey"><i class="wdot"></i>weigh-in</span>
           </div>
         </div>
-        <div class="data-card">
-          <h3>💾 Backup by hand</h3>
-          <p>Download the JSON and commit it as <code>data/progress.json</code>, or import a file to merge it in.</p>
-          <div class="btn-row">
-            <button class="btn" id="exportBtn" type="button">Download progress.json</button>
-            <label class="btn file">Import file<input type="file" id="importInput" accept="application/json,.json"></label>
-          </div>
+        <div class="hm-card"><div id="heatmap"></div></div>
+      </section>
+    </div>
+    <div class="panel" data-tab="calories" style="--c:var(--cal);--tint:var(--cal-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">🔥</span>
+        <div><h1>Calories</h1><p>1,850 kcal most days, 1,050 on Thursday and 3,050 on Sunday. Within ±100 counts as on target.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="aspect">
+        <div class="aspect-card">
+          <article class="card" data-metric="calories" style="--c:var(--cal);--tint:var(--cal-t)">
+                    <header class="card-h">
+                      <span class="ico flame">🔥</span>
+                      <h3>Calories</h3>
+                      <span class="goal" id="calGoal">Goal 1,850</span>
+                      <button class="clear" type="button" data-clear="calories" title="Clear calories">↺</button>
+                    </header>
+                    <div class="gauge">
+                      <svg viewBox="0 0 200 200" aria-hidden="true">
+                        <circle cx="100" cy="100" r="80" class="g-bg"/>
+                        <circle cx="100" cy="100" r="80" class="g-zone" id="calZone" pathLength="100"/>
+                        <circle cx="100" cy="100" r="80" class="g-fg" id="calRing" pathLength="100"/>
+                      </svg>
+                      <div class="gauge-c"><strong id="calVal">0</strong><span>kcal</span></div>
+                    </div>
+                    <div class="input-row">
+                      <button type="button" class="step" data-add="calories:-50">−50</button>
+                      <input id="calInput" type="number" inputmode="numeric" min="0" step="10" placeholder="kcal eaten" aria-label="Calories eaten">
+                      <button type="button" class="step" data-add="calories:50">+50</button>
+                    </div>
+                    <div class="quick">
+                      <button type="button" data-add="calories:150">🍌 +150</button>
+                      <button type="button" data-add="calories:350">🥗 +350</button>
+                      <button type="button" data-add="calories:600">🍗 +600</button>
+                    </div>
+                    <p class="status" id="calStatus"></p>
+                    <div class="stamp">Goal hit!</div>
+                  </article>
+        </div>
+        <div class="aspect-side">
+          <div class="astats" data-astats="calories"></div>
+          <div class="sec-head small"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+          <figure class="chart-card" style="--c:var(--cal)">
+                    <figcaption><span class="ico">🔥</span><div><h3>Calories, actual vs target</h3><p id="calSum"></p></div></figcaption>
+                    <div class="legend" data-legend="calories"></div>
+                    <div class="chart" id="chCal"></div>
+                  </figure>
         </div>
       </div>
-    </section>
+    </div>
+    <div class="panel" data-tab="workout" style="--c:var(--wo);--tint:var(--wo-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">🏋️</span>
+        <div><h1>Workout</h1><p>Push, pull, legs rotation. Thursday and Sunday are rest days.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="aspect">
+        <div class="aspect-card">
+          <article class="card" data-metric="workout" style="--c:var(--wo);--tint:var(--wo-t)">
+                    <header class="card-h">
+                      <span class="ico">🏋️</span>
+                      <h3>Workout</h3>
+                      <span class="goal" id="woGoal">Push day</span>
+                      <button class="clear" type="button" data-clear="workout" title="Clear workout">↺</button>
+                    </header>
+                    <div class="wo-visual" id="woVisual">
+                      <svg class="dumbbell" viewBox="0 0 220 110" aria-hidden="true">
+                        <g class="db">
+                          <rect x="40" y="49" width="140" height="12" rx="6" fill="#ADB5BD" stroke="#182039" stroke-width="4"/>
+                          <rect x="22" y="22" width="22" height="66" rx="7" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
+                          <rect x="6" y="32" width="18" height="46" rx="6" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
+                          <rect x="176" y="22" width="22" height="66" rx="7" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
+                          <rect x="196" y="32" width="18" height="46" rx="6" fill="var(--wo)" stroke="#182039" stroke-width="4"/>
+                        </g>
+                      </svg>
+                      <div class="rest-art" aria-hidden="true"><span class="moon">🌙</span><span class="z z1">z</span><span class="z z2">z</span><span class="z z3">Z</span><span class="couch">🛋️</span></div>
+                    </div>
+                    <label class="field">
+                      <span>Split</span>
+                      <select id="woType">
+                        <option value="push">💪 Push day</option>
+                        <option value="pull">🧗 Pull day</option>
+                        <option value="legs">🦵 Legs day</option>
+                      </select>
+                    </label>
+                    <div class="seg" role="group" aria-label="Workout done?">
+                      <button type="button" data-wo="1">✅ Done</button>
+                      <button type="button" data-wo="0">❌ Not done</button>
+                    </div>
+                    <p class="status" id="woStatus"></p>
+                    <div class="stamp">Goal hit!</div>
+                  </article>
+        </div>
+        <div class="aspect-side">
+          <div class="astats" data-astats="workout"></div>
+          <div class="sec-head small"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+          <figure class="chart-card" style="--c:var(--wo)">
+                    <figcaption><span class="ico">🏋️</span><div><h3>Workouts</h3><p id="woSum"></p></div></figcaption>
+                    <div class="chart" id="chWo"></div>
+                  </figure>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-tab="steps" style="--c:var(--steps);--tint:var(--steps-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">👟</span>
+        <div><h1>Steps</h1><p>12k–15k steps a day, 7k–10k on Sunday.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="aspect">
+        <div class="aspect-card">
+          <article class="card" data-metric="steps" style="--c:var(--steps);--tint:var(--steps-t)">
+                    <header class="card-h">
+                      <span class="ico">👟</span>
+                      <h3>Steps</h3>
+                      <span class="goal" id="stepsGoal">12k–15k</span>
+                      <button class="clear" type="button" data-clear="steps" title="Clear steps">↺</button>
+                    </header>
+                    <div class="big-num"><strong id="stepsVal">0</strong><span>steps</span></div>
+                    <div class="steps-track" id="stepsTrack">
+                      <div class="st-band" id="stBand"></div>
+                      <div class="st-fill" id="stFill"></div>
+                      <span class="st-shoe" id="stShoe">👟</span>
+                      <span class="st-lbl st-min" id="stMin">12k</span>
+                      <span class="st-lbl st-max" id="stMax">15k</span>
+                    </div>
+                    <div class="input-row">
+                      <button type="button" class="step" data-add="steps:-500">−500</button>
+                      <input id="stepsInput" type="number" inputmode="numeric" min="0" step="100" placeholder="steps walked" aria-label="Steps walked">
+                      <button type="button" class="step" data-add="steps:500">+500</button>
+                    </div>
+                    <div class="quick">
+                      <button type="button" data-add="steps:1000">🚶 +1k</button>
+                      <button type="button" data-add="steps:2500">🐕 +2.5k</button>
+                      <button type="button" data-add="steps:5000">🏞️ +5k</button>
+                    </div>
+                    <p class="status" id="stepsStatus"></p>
+                    <div class="stamp">Goal hit!</div>
+                  </article>
+        </div>
+        <div class="aspect-side">
+          <div class="astats" data-astats="steps"></div>
+          <div class="sec-head small"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+          <figure class="chart-card" style="--c:var(--steps)">
+                    <figcaption><span class="ico">👟</span><div><h3>Steps, actual vs target</h3><p id="stepsSum"></p></div></figcaption>
+                    <div class="legend" data-legend="steps"></div>
+                    <div class="chart" id="chSteps"></div>
+                  </figure>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-tab="water" style="--c:var(--water);--tint:var(--water-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">💧</span>
+        <div><h1>Water</h1><p>4–5 litres every day.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="aspect">
+        <div class="aspect-card">
+          <article class="card" data-metric="water" style="--c:var(--water);--tint:var(--water-t)">
+                    <header class="card-h">
+                      <span class="ico">💧</span>
+                      <h3>Water</h3>
+                      <span class="goal">4–5 L</span>
+                      <button class="clear" type="button" data-clear="water" title="Clear water">↺</button>
+                    </header>
+                    <div class="water-wrap">
+                      <svg class="glass" viewBox="0 0 120 160" aria-hidden="true">
+                        <defs>
+                          <clipPath id="glassClip"><path d="M16 8h88l-10 140q-1 6-7 6H33q-6 0-7-6z"/></clipPath>
+                        </defs>
+                        <g clip-path="url(#glassClip)">
+                          <rect x="0" y="0" width="120" height="160" fill="#E7F5FF"/>
+                          <g id="waterLevel" class="water-level" style="transform:translateY(154px)">
+                            <path class="wave w2" d="M-120 6q15-8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V200h-240z" fill="#74C0FC"/>
+                            <path class="wave w1" d="M-120 6q15 8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V200h-240z" fill="#1C7ED6"/>
+                            <circle class="bub b1" cx="40" cy="60" r="3" fill="#fff" opacity=".7"/>
+                            <circle class="bub b2" cx="70" cy="80" r="2.5" fill="#fff" opacity=".7"/>
+                            <circle class="bub b3" cx="56" cy="40" r="2" fill="#fff" opacity=".7"/>
+                          </g>
+                        </g>
+                        <line x1="10" x2="110" y1="37" y2="37" class="goal-line"/>
+                        <text x="112" y="34" class="goal-txt" text-anchor="end">4 L</text>
+                        <path d="M16 8h88l-10 140q-1 6-7 6H33q-6 0-7-6z" fill="none" stroke="#182039" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M28 22l6 110" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+                      </svg>
+                      <div class="water-side">
+                        <div class="big-num"><strong id="waterVal">0</strong><span>litres</span></div>
+                        <div class="quick col">
+                          <button type="button" data-add="water:0.25">🥛 +250 ml</button>
+                          <button type="button" data-add="water:0.5">🍶 +500 ml</button>
+                          <button type="button" data-add="water:1">🫗 +1 L</button>
+                          <button type="button" data-add="water:-0.25">↩️ −250 ml</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input-row single">
+                      <input id="waterInput" type="number" inputmode="decimal" min="0" step="0.25" placeholder="litres drunk" aria-label="Litres of water">
+                    </div>
+                    <p class="status" id="waterStatus"></p>
+                    <div class="stamp">Goal hit!</div>
+                  </article>
+        </div>
+        <div class="aspect-side">
+          <div class="astats" data-astats="water"></div>
+          <div class="sec-head small"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+          <figure class="chart-card" style="--c:var(--water)">
+                    <figcaption><span class="ico">💧</span><div><h3>Water, actual vs target</h3><p id="waterSum"></p></div></figcaption>
+                    <div class="legend" data-legend="water"></div>
+                    <div class="chart" id="chWater"></div>
+                  </figure>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-tab="dopamine" style="--c:var(--dope);--tint:var(--dope-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">📵</span>
+        <div><h1>Cheap dopamine</h1><p>Stay clean every day except Sunday, which is your free day.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="aspect">
+        <div class="aspect-card">
+          <article class="card" data-metric="dopamine" style="--c:var(--dope);--tint:var(--dope-t)">
+                    <header class="card-h">
+                      <span class="ico">📵</span>
+                      <h3>Cheap dopamine</h3>
+                      <span class="goal" id="dopeGoal">Avoid today</span>
+                      <button class="clear" type="button" data-clear="dopamine" title="Clear answer">↺</button>
+                    </header>
+                    <div class="dope-art" id="dopeArt" aria-hidden="true">
+                      <span class="d-item i1">📱</span><span class="d-item i2">🍩</span><span class="d-item i3">🎮</span><span class="d-item i4">🍿</span>
+                      <span class="d-zen">🧘</span>
+                    </div>
+                    <p class="q">Did you have cheap dopamine today?</p>
+                    <div class="seg" role="group" aria-label="Cheap dopamine today?">
+                      <button type="button" data-dope="0">🧘 No, stayed clean</button>
+                      <button type="button" data-dope="1">📱 Yes, gave in</button>
+                    </div>
+                    <p class="status" id="dopeStatus"></p>
+                    <div class="stamp">Goal hit!</div>
+                  </article>
+        </div>
+        <div class="aspect-side">
+          <div class="astats" data-astats="dopamine"></div>
+          <div class="sec-head small"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+          <figure class="chart-card" style="--c:var(--dope)">
+                    <figcaption><span class="ico">📵</span><div><h3>Cheap dopamine</h3><p id="dopeSum"></p></div></figcaption>
+                    <div class="chart" id="chDope"></div>
+                  </figure>
+        </div>
+      </div>
+    </div>
+    <div class="panel" data-tab="weight" style="--c:var(--weight);--tint:var(--weight-t)" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">⚖️</span>
+        <div><h1>Weight</h1><p>Weigh in on any day you like. The smoothed trend matters more than any single number.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="cards">
+        <article class="card weigh" id="weighCard" data-metric="weight" style="--c:var(--weight);--tint:var(--weight-t)">
+                  <header class="card-h">
+                    <span class="ico">⚖️</span>
+                    <h3>Weigh-in</h3>
+                    <span class="goal">Any day, optional</span>
+                    <div class="unit-toggle" role="group" aria-label="Weight unit">
+                      <button type="button" data-unit="kg">kg</button>
+                      <button type="button" data-unit="lb">lb</button>
+                    </div>
+                    <button class="clear" type="button" data-clear="weight" title="Clear this day's weigh-in">↺</button>
+                  </header>
+                  <div class="weigh-grid">
+                    <div class="scale-box">
+                      <svg class="scale idle" id="scaleSvg" viewBox="0 0 220 210" aria-hidden="true">
+                        <defs><clipPath id="dialClip"><rect x="38" y="36" width="144" height="58" rx="12"/></clipPath></defs>
+                        <ellipse cx="110" cy="202" rx="88" ry="7" fill="#182039" opacity=".12"/>
+                        <g class="sc-body">
+                          <rect x="12" y="14" width="196" height="182" rx="42" fill="var(--weight-t)" stroke="#182039" stroke-width="5"/>
+                          <path d="M40 186h140" stroke="#182039" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+                          <rect x="36" y="34" width="148" height="62" rx="14" fill="#fff" stroke="#182039" stroke-width="4"/>
+                          <g clip-path="url(#dialClip)"><g id="wDisc" class="w-disc"></g></g>
+                          <line x1="110" y1="48" x2="110" y2="94" stroke="#E03131" stroke-width="2" opacity=".55"/>
+                          <path d="M101 35h18l-9 15z" fill="#E03131" stroke="#182039" stroke-width="2.5" stroke-linejoin="round"/>
+                          <g class="feet">
+                            <path d="M84 116c11 0 17 12 16 30s-5 32-15 32-15-12-15-30 3-32 14-32z"/>
+                            <path d="M136 116c-11 0-17 12-16 30s5 32 15 32 15-12 15-30-3-32-14-32z"/>
+                          </g>
+                        </g>
+                      </svg>
+                    </div>
+                    <div class="weigh-entry">
+                      <div class="big-num"><strong id="wVal">—</strong><span class="w-unit">lb</span></div>
+                      <p class="w-delta" id="wDelta"></p>
+                      <div class="input-row">
+                        <button type="button" class="step" data-wadd="-0.1">−0.1</button>
+                        <input id="wInput" type="number" inputmode="decimal" min="0" step="0.1" aria-label="Weight">
+                        <button type="button" class="step" data-wadd="0.1">+0.1</button>
+                      </div>
+                      <div class="quick">
+                        <button type="button" data-wadd="-1">−1</button>
+                        <button type="button" data-wadd="1">+1</button>
+                      </div>
+                      <button class="btn primary w-save" id="wSave" type="button">⚖️ Log weigh-in</button>
+                    </div>
+                    <div class="weigh-stats">
+                      <div class="wstats">
+                        <div><span>Start</span><b id="wsStart">—</b></div>
+                        <div><span>Latest</span><b id="wsCur">—</b></div>
+                        <div><span id="wsLowLbl">Lowest</span><b id="wsLow">—</b></div>
+                        <div><span>Change</span><b id="wsChg">—</b></div>
+                      </div>
+                      <div class="w-spark" id="wSpark"></div>
+                      <label class="w-goal">🎯 Goal weight
+                        <span><input id="wGoalInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"> <span class="w-unit">lb</span></span>
+                      </label>
+                      <div class="w-goalbar"><div id="wGoalFill"></div><span id="wGoalTxt"></span></div>
+                    </div>
+                  </div>
+                  <div class="stamp" id="wStamp">New low!</div>
+                </article>
+      </div>
+      <div class="sec-head"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+      <figure class="chart-card wide" style="--c:var(--weight)">
+                <figcaption><span class="ico">⚖️</span><div><h3>Weight</h3><p id="weightSum"></p></div></figcaption>
+                <div class="legend" data-legend="weight"></div>
+                <div class="chart" id="chWeight"></div>
+              </figure>
+    </div>
+    <div class="panel" data-tab="savings" style="--c:#2F9E44;--tint:#EBFBEE" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">💰</span>
+        <div><h1>Money saved</h1><p>$64 a day toward $14,900 by 19 February. $40 or more is a partial win.</p></div>
+      </header>
+      <div class="slot" data-slot="daybar"></div>
+      <div class="cards">
+        <article class="card save" id="saveCard" data-metric="saved">
+                  <header class="card-h">
+                    <span class="ico">💰</span>
+                    <h3>Money saved</h3>
+                    <span class="goal" id="svGoal">Goal $64/day</span>
+                    <button class="clear" type="button" data-clear="saved" title="Clear this day's savings">↺</button>
+                  </header>
+                  <div class="weigh-grid save-grid">
+                    <div class="scale-box">
+                      <svg class="piggy" id="piggySvg" viewBox="0 0 200 170" aria-hidden="true">
+                        <ellipse cx="100" cy="160" rx="70" ry="7" fill="#182039" opacity=".12"/>
+                        <g class="pig">
+                          <path d="M164 92c14-8 22 6 12 12s-12-8-2-12" stroke="#182039" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                          <rect x="56" y="126" width="20" height="28" rx="7" fill="#F783AC" stroke="#182039" stroke-width="4.5"/>
+                          <rect x="124" y="126" width="20" height="28" rx="7" fill="#F783AC" stroke="#182039" stroke-width="4.5"/>
+                          <path d="M128 56l12-24 10 30z" fill="#F783AC" stroke="#182039" stroke-width="4" stroke-linejoin="round"/>
+                          <ellipse cx="102" cy="98" rx="68" ry="50" fill="#FFA8C5" stroke="#182039" stroke-width="5"/>
+                          <path d="M60 72c12-14 30-20 50-20" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>
+                          <path d="M60 58l-6-28 28 16z" fill="#F783AC" stroke="#182039" stroke-width="4" stroke-linejoin="round"/>
+                          <ellipse cx="36" cy="104" rx="15" ry="18" fill="#F783AC" stroke="#182039" stroke-width="4"/>
+                          <ellipse cx="31" cy="99" rx="2.6" ry="4.5" fill="#182039"/>
+                          <ellipse cx="41" cy="99" rx="2.6" ry="4.5" fill="#182039"/>
+                          <g class="pig-eye"><circle cx="64" cy="86" r="6.5" fill="#182039"/><circle cx="66" cy="84" r="2.2" fill="#fff"/></g>
+                          <ellipse cx="70" cy="112" rx="10" ry="5.5" fill="#FF6B9A" opacity=".45"/>
+                          <text x="124" y="118" font-size="30" font-weight="800" fill="#E64980" opacity=".55" font-family="Bricolage Grotesque, sans-serif">$</text>
+                          <rect x="88" y="49" width="36" height="8" rx="4" fill="#182039"/>
+                        </g>
+                        <g transform="translate(106 50)"><g class="coin c1"><circle r="12" fill="#FFD43B" stroke="#182039" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#182039">$</text></g></g>
+                        <g transform="translate(106 50)"><g class="coin c2"><circle r="12" fill="#FCC419" stroke="#182039" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#182039">$</text></g></g>
+                        <g transform="translate(106 50)"><g class="coin c3"><circle r="12" fill="#FFD43B" stroke="#182039" stroke-width="3"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#182039">$</text></g></g>
+                      </svg>
+                    </div>
+                    <div class="weigh-entry">
+                      <div class="big-num"><span class="cur">$</span><strong id="svVal">0</strong><span>saved today</span></div>
+                      <div class="tier-scale" aria-hidden="true">
+                        <div class="ts-zones"><i class="z-r" id="zR"></i><i class="z-y" id="zY"></i><i class="z-g" id="zG"></i></div>
+                        <span class="ts-pin" id="tsPin">🐷</span>
+                        <span class="ts-lbl" id="tsL1">$40</span><span class="ts-lbl" id="tsL2">$64</span>
+                      </div>
+                      <div class="input-row">
+                        <button type="button" class="step" data-add="saved:-5">−5</button>
+                        <input id="saveInput" type="number" inputmode="decimal" min="0" step="1" placeholder="$ saved" aria-label="Dollars saved today">
+                        <button type="button" class="step" data-add="saved:5">+5</button>
+                      </div>
+                      <div class="quick">
+                        <button type="button" data-add="saved:10">🪙 +10</button>
+                        <button type="button" data-add="saved:20">💵 +20</button>
+                        <button type="button" data-set="saved:goal" id="svSetGoal">🎯 $64</button>
+                      </div>
+                      <p class="status" id="svStatus"></p>
+                    </div>
+                    <div class="weigh-stats save-total">
+                      <div class="st-head">
+                        <div><span class="muted">Total saved</span>
+                          <div class="st-big">$<strong id="svTotal">0</strong> <span id="svOf">of $0</span></div></div>
+                        <b id="svPct">0%</b>
+                      </div>
+                      <div class="jar-bar">
+                        <div class="jb-start" id="jbStart"></div>
+                        <div class="jb-new" id="jbNew"></div>
+                        <span class="jb-pace" id="jbPace"><em>plan</em></span>
+                        <span class="jb-flag">🏁</span>
+                      </div>
+                      <div class="sv-chips">
+                        <span>🏦 Before Dec 1 <b id="svStart"></b></span>
+                        <span>➕ Since Dec 1 <b id="svPeriod"></b></span>
+                      </div>
+                      <p id="svPace"></p>
+                      <p class="muted" id="svLeft"></p>
+                      <div class="tier-counts">
+                        <span>🟢 <b id="tcG">0</b> goal days</span>
+                        <span>🟡 <b id="tcY">0</b> partial</span>
+                        <span>🔴 <b id="tcR">0</b> under $40</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stamp" id="svStamp">Goal hit!</div>
+                </article>
+      </div>
+      <div class="sec-head"><h2>History</h2><div class="slot" data-slot="range"></div></div>
+      <div class="chart-grid">
+        <figure class="chart-card" style="--c:#F59F00">
+                  <figcaption><span class="ico">💰</span><div><h3>Daily savings</h3><p id="saveSum"></p></div></figcaption>
+                  <div class="legend" data-legend="savings"></div>
+                  <div class="chart" id="chSave"></div>
+                </figure>
+        <figure class="chart-card" style="--c:#2F9E44">
+                  <figcaption><span class="ico">🏦</span><div><h3>Savings vs plan</h3><p id="saveCumSum"></p></div></figcaption>
+                  <div class="legend" data-legend="savecum"></div>
+                  <div class="chart" id="chSaveCum"></div>
+                </figure>
+      </div>
+    </div>
+    <div class="panel" data-tab="badges" style="--c:var(--gold);--tint:#FFF9DB" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">🏅</span>
+        <div><h1>Badges</h1><p>Unlock them by stacking good days. Locked badges show how close you are.</p></div>
+      </header>
+      <section class="badges" id="badges">
+        <div class="sec-head">
+          <h2>Your collection</h2>
+          <p id="badgeCount">0 unlocked</p>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </section>
+    </div>
+    <div class="panel" data-tab="data" style="--c:var(--ink-2);--tint:#F1F3F5" hidden>
+      <header class="aspect-banner">
+        <span class="big-ico" aria-hidden="true">💾</span>
+        <div><h1>Your data</h1><p>Where your entries live and how to back them up.</p></div>
+      </header>
+      <section class="data" id="data">
+        <div class="sec-head"><h2>Your data</h2></div>
+        <div class="data-grid">
+          <div class="data-card">
+            <h3>📦 How it's stored</h3>
+            <p>Every entry saves instantly in this browser. The permanent copy is <code>data/progress.json</code> in your GitHub repo, which the site reads on every visit. Sync pushes your entries into that file so they follow you to any device.</p>
+            <p class="muted" id="dataStats"></p>
+          </div>
+          <div class="data-card">
+            <h3>🐙 GitHub sync</h3>
+            <p id="ghState">Not connected yet.</p>
+            <div class="btn-row">
+              <button class="btn primary" id="syncBtn" type="button">Sync now</button>
+              <button class="btn" id="ghBtn" type="button">Connect GitHub</button>
+            </div>
+          </div>
+          <div class="data-card">
+            <h3>💾 Backup by hand</h3>
+            <p>Download the JSON and commit it as <code>data/progress.json</code>, or import a file to merge it in.</p>
+            <div class="btn-row">
+              <button class="btn" id="exportBtn" type="button">Download progress.json</button>
+              <label class="btn file">Import file<input type="file" id="importInput" accept="application/json,.json"></label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="foot">

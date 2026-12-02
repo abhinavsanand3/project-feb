@@ -12,7 +12,11 @@ A playful daily tracker counting down to **19 February 2027**. It's plain HTML, 
 | 💧 Water | 4–5 litres |
 | 📵 Cheap dopamine | Avoid it. Allowed on Sunday |
 
-Hit all five and the day earns a ⭐ perfect-day medal. There are 18 badges to unlock along the way.
+Plus an optional **⚖️ weigh-in** you can log any day. It isn't one of the five daily goals. It gets an animated scale, a smoothed trend chart, a goal-weight progress bar, new-low celebrations and its own badges. Switch between kg and lb on the card; the goal weight and unit are saved in `data/progress.json` with everything else.
+
+There's also a **💰 money saved** card. Log what you put away each day: $64+ is green (goal hit), $40–63 is yellow (partial win) and under $40 is red. It tracks your total against the $14,900 target ($9,700 already saved before Dec 1 plus $5,200 to save by 19 Feb), shows whether you're ahead of or behind the daily plan, and celebrates every $1,000 milestone. Change the amounts in the `savings` block of `assets/js/config.js`.
+
+Hit all five and the day earns a ⭐ perfect-day medal. There are 28 badges to unlock along the way.
 
 Change any goal in `assets/js/config.js`.
 
