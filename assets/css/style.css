@@ -746,6 +746,95 @@ section { margin-top: 56px; }
 .tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
 .tooltip .tt-ok { color: #8CE99A; } .tooltip .tt-no { color: #FFA8A8; }
 
+
+/* ---------------- login gate ---------------- */
+html.locked body > :not(#login):not(#fx) { display: none !important; }
+.login[hidden] { display: none; }
+.login {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overflow: auto;
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 22px, rgba(255,255,255,.25) 22px 44px),
+    var(--sun);
+}
+.login.leaving { animation: login-out .65s ease-in forwards; }
+@keyframes login-out { to { opacity: 0; transform: scale(1.06); } }
+.login-card {
+  width: min(400px, 100%); display: grid; gap: 10px; justify-items: center; text-align: center;
+  padding: 30px 26px; background: #fff; border: var(--bw) solid var(--ink); border-radius: var(--r-xl); box-shadow: 8px 8px 0 var(--ink);
+  animation: pop .6s var(--spring);
+}
+.login-card.shake { animation: shake .5s; }
+.login-card h1 { font-size: 32px; font-weight: 800; }
+.login-art { width: 92px; height: 92px; overflow: visible; }
+.login-art .shackle { transform-origin: 86px 54px; transition: transform .5s var(--spring); }
+.login-card.ok .shackle { transform: translateY(-12px) rotate(28deg); }
+.login-card form { width: 100%; display: grid; gap: 12px; margin-top: 8px; text-align: left; }
+.login-card label { display: grid; gap: 5px; font-weight: 750; font-size: 14px; }
+.login-card input { width: 100%; padding: 11px 14px; font-size: 16px; font-weight: 600; background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
+.login-card input:focus { outline: none; box-shadow: 0 0 0 4px rgba(28, 126, 214, .3); }
+.pw { position: relative; display: block; }
+.pw input { padding-right: 48px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; font-size: 18px; padding: 6px; border-radius: 8px; }
+.login-err { min-height: 20px; font-size: 14px; font-weight: 700; color: var(--bad); }
+.login-card .btn.primary { padding: 13px; font-size: 17px; background: var(--ink); }
+
+/* ---------------- journal ---------------- */
+.journal-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.journal-card { gap: 16px; }
+.j-saved { margin-left: auto; font-size: 13px; font-weight: 750; color: var(--good); }
+.j-saved.on { animation: pop .4s var(--spring); }
+.j-saved.busy { color: var(--ink-3); }
+.j-label { margin-bottom: 8px; font-size: 14px; font-weight: 750; }
+.moods { display: flex; gap: 8px; }
+.moods button {
+  flex: 1; padding: 8px 0; font-size: 28px; background: #fff; border: 2px solid var(--ink); border-radius: 14px;
+  filter: grayscale(.85); opacity: .6; transition: transform .3s var(--spring), filter .3s, opacity .3s, background .3s;
+}
+.moods button:hover { filter: none; opacity: 1; transform: translateY(-3px); }
+.moods button[aria-pressed="true"] { filter: none; opacity: 1; background: var(--tint); box-shadow: 3px 3px 0 var(--c); transform: scale(1.12) rotate(-6deg); }
+.moods button.pick { animation: mood-pick .6s var(--spring); }
+@keyframes mood-pick { 40% { transform: scale(1.45) rotate(12deg); } 100% { transform: scale(1.12) rotate(-6deg); } }
+.j-missed { display: flex; flex-wrap: wrap; gap: 6px; }
+.j-chip { padding: 3px 10px; font-size: 13px; font-weight: 700; border: 2px solid; border-radius: 999px; }
+.j-chip.ok { color: #2B8A3E; background: #EBFBEE; border-color: #2F9E44; }
+.j-chip.mid { color: #A86100; background: #FFF9DB; border-color: #F59F00; }
+.j-chip.no { color: #C92A2A; background: #FFF5F5; border-color: #E03131; }
+.j-chip.na { color: var(--ink-3); background: #F8F9FA; border-color: var(--line); }
+.j-field { display: grid; gap: 6px; font-size: 14px; font-weight: 750; }
+.j-field textarea {
+  width: 100%; resize: vertical; padding: 12px 14px; color: var(--ink);
+  font: 500 16px/25px var(--font);
+  background: #fff repeating-linear-gradient(transparent 0 24px, #F3E3FA 24px 25px) local;
+  background-position: 0 11px;
+  border: 2px solid var(--ink); border-radius: 14px;
+}
+.j-field textarea:focus { outline: none; box-shadow: 0 0 0 4px rgba(174, 62, 201, .25); }
+.j-field textarea:disabled { opacity: .5; }
+.j-foot { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 650; color: var(--ink-3); }
+.pencil.writing { animation: scribble .45s ease-in-out infinite; }
+@keyframes scribble { 25% { transform: rotate(-12deg) translateX(-2px); } 75% { transform: rotate(8deg) translateX(2px); } }
+.j-search { width: 100%; margin-bottom: 14px; padding: 10px 16px; font-weight: 600; background: #fff; border: 2px solid var(--ink); border-radius: 999px; }
+.j-list { display: grid; gap: 12px; max-height: 920px; overflow: auto; padding: 2px 8px 8px 2px; }
+.j-item {
+  display: grid; gap: 6px; padding: 12px 14px; text-align: left; color: var(--ink);
+  background: #fff; border: 2px solid var(--ink); border-radius: 16px; box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .25s var(--spring);
+}
+.j-item:hover { transform: translate(-2px, -2px) rotate(-.6deg); }
+.j-item.sel { background: #F8F0FC; box-shadow: 3px 3px 0 #AE3EC9; }
+.j-top { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.j-mood { font-size: 22px; }
+.j-score { margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 800; background: #F1F3F5; border-radius: 999px; }
+.j-item p {
+  font-size: 14px; line-height: 1.45; color: var(--ink-2);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.j-item p b { color: var(--ink); }
+.j-empty { padding: 22px; text-align: center; font-weight: 650; color: var(--ink-3); border: 2px dashed var(--line); border-radius: 16px; }
+.check-row { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.check-row input { width: 18px; height: 18px; }
+@media (max-width: 900px) { .journal-grid { grid-template-columns: 1fr; } }
+
 /* ---------------- responsive ---------------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }

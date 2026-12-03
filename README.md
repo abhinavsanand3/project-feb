@@ -20,6 +20,8 @@ Hit all five and the day earns a ⭐ perfect-day medal. There are 28 badges to u
 
 Change any goal in `assets/js/config.js`.
 
+The site has a **Dashboard** tab (countdown, today at a glance, overall score, calendar) and its own tab for each habit, weight, savings, badges and data. Tabs have their own links, such as `/#savings`, so you can bookmark one.
+
 ## Publish on GitHub Pages
 
 1. Create a repo (e.g. `project-feb`) and push this folder to the `main` branch.

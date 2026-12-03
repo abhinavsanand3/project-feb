@@ -1,12 +1,13 @@
 /* Service worker: instant loads + offline.
    App files: served from cache, refreshed in the background.
    Data file: always network first so new commits show up. */
-const CACHE = "pf-v4";
+const CACHE = "pf-v5";
 const SHELL = [
   "./",
   "index.html",
   "assets/css/style.css",
   "assets/js/config.js",
+  "assets/js/auth.js",
   "assets/js/store.js",
   "assets/js/fx.js",
   "assets/js/charts.js",

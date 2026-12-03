@@ -77,6 +77,12 @@
     return Math.round(t * 100) / 100;
   }
 
+  /* ---------- journal helpers ---------- */
+  const MOODS = { 1: "😫", 2: "😕", 3: "😐", 4: "🙂", 5: "🤩" };
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const jHas = (j) => !!j && !!(j.mood || (j.day || "").trim() || (j.wrong || "").trim() || (j.better || "").trim());
+  const jWords = (j) => (!j ? 0 : [j.day, j.wrong, j.better].map((x) => (x || "").trim()).join(" ").split(/\s+/).filter(Boolean).length);
+
   let sel = today();
   let range = "30";
   let chartsAnimated = false;
@@ -167,12 +173,14 @@
     past.forEach((d) => { const v = (S.get(d) || {}).saved; if (v != null) { svLogged++; if (tierOf(v) === "green") svGreen++; } });
     const greenRun = runs((d) => tierOf((S.get(d) || {}).saved) === "green");
     const svPeriod = savedThrough(tdy);
+    const jRun = runs((d) => jHas((S.get(d) || {}).journal));
+    const jCount = past.filter((d) => jHas((S.get(d) || {}).journal)).length;
     const wl = weighIns(tdy);
     const wStart = wl.length ? wl[0].kg : null, wCur = wl.length ? wl[wl.length - 1].kg : null;
     const wDir = weightDir(wStart);
     return {
       weighInCount: wl.length, wStart, wCur,
-      svGreen, svLogged, svPeriod, svGreenBest: greenRun.best,
+      svGreen, svLogged, svPeriod, svGreenBest: greenRun.best, jCount, jBest: jRun.best,
       lostKg: wl.length ? Math.max(0, wStart - wCur) : 0,
       goalHit: wl.some((x) => reachedGoal(x.kg, wDir)) ? 1 : 0,
       ev, perfect, logged, steps, water, workouts, thuHits, sunHits, ironWeeks, dayNum,
@@ -210,6 +218,8 @@
     { id: "money20", icon: "🤑", name: "Money machine", desc: `Save ${money(SV.daily)}+ on 20 days`, v: (s) => s.svGreen, goal: 20, color: "#51CF66" },
     { id: "savehalf", icon: "🏦", name: "Halfway saver", desc: `Save ${money(periodTarget() / 2)} since ${fmtDate(C.startDate, { day: "numeric", month: "short" })}`, v: (s) => s.svPeriod, goal: periodTarget() / 2, fmt: (v) => money(v), color: "#FFE066" },
     { id: "savefull", icon: "💎", name: "Target smashed", desc: `Reach ${money(totalTarget())} in total savings`, v: (s) => s.svPeriod, goal: periodTarget(), fmt: (v) => money(startBalance() + v), color: "#74C0FC" },
+    { id: "diary1", icon: "📓", name: "Dear diary", desc: "Write your first journal entry", v: (s) => s.jCount, goal: 1, color: "#E599F7" },
+    { id: "diary7", icon: "🪞", name: "Reflective week", desc: "Journal 7 days in a row", v: (s) => s.jBest, goal: 7, color: "#CC5DE8" },
     { id: "halfway", icon: "⛳", name: "Halfway there", desc: `Reach day ${Math.ceil(TOTAL / 2)}`, v: (s) => s.dayNum, goal: Math.ceil(TOTAL / 2), color: "#69DB7C" },
     { id: "finish", icon: "🏁", name: "Finish line", desc: "Make it to 19 February", v: (s) => s.dayNum, goal: TOTAL, color: "#FFD43B" }
   ];
@@ -454,8 +464,121 @@
     setMascot(ev);
     renderWeigh();
     renderSavings();
+    renderJournal();
     renderGlance(ev);
   }
+
+  /* =============================================================
+     Journal
+     ============================================================= */
+  let jMood = null, jTimer = null, jDate = null;
+  const J_FIELDS = [["#jDay", "day"], ["#jWrong", "wrong"], ["#jBetter", "better"]];
+
+  function renderJournal() {
+    const e = S.get(sel) || {}, j = e.journal || {};
+    const future = isFuture(sel);
+    $("#jTitle").textContent = sel === S.todayISO() ? "Today's entry" : `Entry for ${fmtDate(sel, { weekday: "long", day: "numeric", month: "short" })}`;
+    J_FIELDS.forEach(([q, k]) => { const el = $(q); el.disabled = future; if (document.activeElement !== el) el.value = j[k] || ""; });
+    jMood = j.mood || null;
+    $$("[data-mood]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.mood === jMood)));
+    const w = jWords(j);
+    $("#jWords").textContent = `${w} word${w === 1 ? "" : "s"}`;
+    $("#journalCard").classList.toggle("hit", jHas(j));
+    const saved = $("#jSaved");
+    saved.classList.remove("busy");
+    saved.textContent = jHas(j) ? "✓ Saved" : "";
+
+    const ev = S.evaluate(sel, e);
+    const chips = METRICS.map((m) => {
+      const r = ev.res[m.key], cls = !ev.logged || r == null ? "na" : r ? "ok" : "no";
+      return `<span class="j-chip ${cls}">${m.icon} ${m.name}${cls === "ok" ? " ✓" : cls === "no" ? " ✗" : ""}</span>`;
+    });
+    const t = tierOf(e.saved ?? null);
+    chips.push(`<span class="j-chip ${t === "green" ? "ok" : t === "yellow" ? "mid" : t === "red" ? "no" : "na"}">💰 ${e.saved != null ? money2(e.saved) + " saved" : "Savings"}</span>`);
+    $("#jMissed").innerHTML = chips.join("");
+    renderJournalList();
+  }
+
+  function renderJournalList() {
+    const q = $("#jSearch").value.trim().toLowerCase();
+    const all = DATES.filter((d) => jHas((S.get(d) || {}).journal)).reverse();
+    const list = q ? all.filter((d) => { const j = S.get(d).journal; return [j.day, j.wrong, j.better].join(" ").toLowerCase().includes(q); }) : all;
+    $("#jCount").textContent = `${all.length} entr${all.length === 1 ? "y" : "ies"}`;
+    $("#jList").innerHTML = list.length ? list.map((d) => {
+      const j = S.get(d).journal, ev = S.evaluate(d, S.get(d));
+      const bits = [];
+      if ((j.wrong || "").trim()) bits.push(`<b>Went wrong:</b> ${esc(j.wrong.trim())}`);
+      if ((j.day || "").trim()) bits.push(esc(j.day.trim()));
+      if ((j.better || "").trim()) bits.push(`<b>Tomorrow:</b> ${esc(j.better.trim())}`);
+      return `<button type="button" class="j-item ${d === sel ? "sel" : ""}" data-date="${d}">
+        <div class="j-top"><span class="j-mood">${MOODS[j.mood] || "📝"}</span><span>${fmtDate(d, { weekday: "short", day: "numeric", month: "short" })}</span><span class="j-score">${ev.logged ? ev.hits + "/5 goals" : "no habits logged"}</span></div>
+        <p>${bits.join("<br>") || "<i>Mood only</i>"}</p></button>`;
+    }).join("") : `<div class="j-empty">${q ? "No entries match that search." : "No entries yet. Your first one will show up here."}</div>`;
+  }
+
+  function saveJournal(immediate) {
+    clearTimeout(jTimer);
+    const date = jDate || sel;
+    const run = () => {
+      jDate = null;
+      if (isFuture(date)) return;
+      const cur = (S.get(date) || {}).journal || {};
+      const had = jHas(cur);
+      const next = { ...cur };
+      if (date === sel) J_FIELDS.forEach(([q, k]) => { const v = $(q).value; if (v.trim()) next[k] = v; else delete next[k]; });
+      if (date === sel) { if (jMood) next.mood = jMood; else delete next.mood; }
+      const changed = JSON.stringify(next) !== JSON.stringify(cur);
+      $(".pencil").classList.remove("writing");
+      if (!changed) { renderJournal(); return; }
+      S.setEntry(date, { journal: jHas(next) ? next : null });
+      renderJournal();
+      retrigger($("#jSaved"), "on");
+      renderGlance(S.evaluate(sel, S.get(sel)));
+      if (!had && jHas(next)) {
+        const card = $("#journalCard");
+        retrigger(card, "bump");
+        FX.fromEl(card, { colors: ["#AE3EC9", "#E599F7", "#FFD43B", "#FFFFFF"], emoji: ["✍️", "📓", "✨"], count: 70, power: 10 });
+        FX.sound("goal");
+        FX.toast("Journal entry saved", "Writing it down is how you learn from the day.", "📓");
+        scheduleRender();
+        setTimeout(() => checkBadges(true), 900);
+      }
+    };
+    if (immediate) run(); else jTimer = setTimeout(run, 700);
+  }
+
+  J_FIELDS.forEach(([q]) => {
+    const el = $(q);
+    el.addEventListener("input", () => {
+      jDate = sel;
+      $(".pencil").classList.add("writing");
+      const saved = $("#jSaved"); saved.textContent = "Saving…"; saved.classList.add("busy");
+      const draft = {}; J_FIELDS.forEach(([qq, k]) => (draft[k] = $(qq).value));
+      const w = jWords(draft);
+      $("#jWords").textContent = `${w} word${w === 1 ? "" : "s"}`;
+      saveJournal(false);
+    });
+    el.addEventListener("blur", () => { if (jTimer) saveJournal(true); });
+  });
+  $$("[data-mood]").forEach((b) => b.addEventListener("click", () => {
+    if (isFuture(sel)) return;
+    const m = +b.dataset.mood;
+    jMood = jMood === m ? null : m;
+    $$("[data-mood]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.mood === jMood)));
+    if (jMood) { retrigger(b, "pick"); FX.fromEl(b, { count: 18, power: 6, emoji: [b.textContent], colors: ["#AE3EC9", "#FFD43B"] }); }
+    FX.sound("click");
+    jDate = sel;
+    saveJournal(true);
+  }));
+  $("#jSearch").addEventListener("input", renderJournalList);
+  $("#jList").addEventListener("click", (e) => {
+    const it = e.target.closest("[data-date]");
+    if (!it) return;
+    sel = it.dataset.date;
+    renderDay();
+    renderHeatmap(false);
+    $("#journalCard").scrollIntoView({ behavior: FX.reduce ? "auto" : "smooth", block: "start" });
+  });
 
   /* =============================================================
      Dashboard: today-at-a-glance tiles + tab status dots
@@ -467,7 +590,8 @@
     { tab: "water", icon: "💧", name: "Water", c: "#1C7ED6", t: "#E5F2FF" },
     { tab: "dopamine", icon: "📵", name: "Cheap dopamine", c: "#D6336C", t: "#FFE8EF" },
     { tab: "weight", icon: "⚖️", name: "Weight", c: "#0B7285", t: "#E3FAFC" },
-    { tab: "savings", icon: "💰", name: "Savings", c: "#2F9E44", t: "#EBFBEE" }
+    { tab: "savings", icon: "💰", name: "Savings", c: "#2F9E44", t: "#EBFBEE" },
+    { tab: "journal", icon: "📓", name: "Journal", c: "#AE3EC9", t: "#F8F0FC" }
   ];
   function tileInfo(tab, d) {
     const e = S.get(d) || {}, ev = S.evaluate(d, e), t = ev.t, live = d === S.todayISO();
@@ -514,6 +638,12 @@
       const pct = g != null && Math.abs(g - start) > 1e-6 ? Math.max(0, Math.min(1, (kg - start) / (g - start))) : 1;
       return { state: record ? "hit" : "logged", chip: record ? (dir < 0 ? "📉 New low" : "📈 New high") : prev ? `${signed(kg - prev.kg)} ${unit()}` : "📍 Start", val: fmtW(kg), unit: unit(), pct, dot: "n" };
     }
+    if (tab === "journal") {
+      const j = e.journal;
+      if (!jHas(j)) return { state: "none", chip: "Not yet", val: "✏️", unit: "write a few lines", pct: 0 };
+      const w = jWords(j);
+      return { state: "hit", chip: "✓ Written", val: MOODS[j.mood] || "📝", unit: `${w} word${w === 1 ? "" : "s"}`, pct: 1 };
+    }
     if (tab === "savings") {
       const v = e.saved ?? null, tier = tierOf(v), unit = `/ ${money(SV.daily)}`;
       if (v == null) return { state: "none", chip: "Not logged", val: "—", unit, pct: 0 };
@@ -535,7 +665,7 @@
         <div class="gl-val"><b>${info.val}</b> <span>${info.unit}</span></div>
         <div class="gl-bar"><i data-w="${Math.max(0, Math.min(1, info.pct)) * 100}"></i></div>
         <div class="gl-week">${week.map((c) => `<i class="${c}"></i>`).join("")}</div>
-        <div class="gl-foot"><span>Last ${days.length} days</span><span>${g.tab === "weight" ? `${week.filter((c) => c).length} weigh-ins` : `${hits} hit`}</span></div>
+        <div class="gl-foot"><span>Last ${days.length} days</span><span>${g.tab === "weight" ? `${week.filter((c) => c).length} weigh-ins` : g.tab === "journal" ? `${hits} written` : `${hits} hit`}</span></div>
       </button>`;
     }).join("");
     glanceIntro = false;
@@ -1171,7 +1301,7 @@
       const ev = S.evaluate(d, S.get(d));
       const kg = (S.get(d) || {}).weight ?? null;
       const saved = d <= tdy ? (S.get(d) || {}).saved ?? null : null;
-      return { date: d, dateObj: S.parse(d), future: d > tdy, hits: ev.logged ? ev.hits : null, perfect: ev.perfect, today: d === tdy, selected: d === sel, ev, kg, saved, weighed: kg != null && d <= tdy };
+      return { date: d, dateObj: S.parse(d), future: d > tdy, hits: ev.logged ? ev.hits : null, perfect: ev.perfect, today: d === tdy, selected: d === sel, ev, kg, saved, weighed: kg != null && d <= tdy, journal: (S.get(d) || {}).journal };
     });
     CH.heatmap($("#heatmap"), cells, {
       animate,
@@ -1179,7 +1309,8 @@
       tip: (c) => tipHead(c.date) + (c.future ? `<div>Upcoming</div>` : c.hits == null ? `<div>Not logged</div>`
         : row("Goals hit", `${c.hits} / 5`) + `<div>${METRICS.map((m) => (c.ev.res[m.key] ? m.icon : "▫️")).join(" ")}</div>` + (c.perfect ? `<div class="tt-ok">⭐ Perfect day</div>` : ""))
         + (c.weighed ? row("⚖️ Weigh-in", `${fmtW(c.kg)} ${unit()}`) : "")
-        + (c.saved != null ? row("💰 Saved", `${money2(c.saved)} ${TIER[tierOf(c.saved)].icon}`) : ""),
+        + (c.saved != null ? row("💰 Saved", `${money2(c.saved)} ${TIER[tierOf(c.saved)].icon}`) : "")
+        + (jHas(c.journal) ? row("📓 Journal", MOODS[c.journal.mood] || "written") : ""),
       onPick: pickDay
     });
   }
@@ -1363,6 +1494,15 @@
   paintSound();
 
   $("#syncPill").addEventListener("click", () => { location.hash = "data"; });
+  $("#logoutBtn").addEventListener("click", () => {
+    if (confirm("Log out of Project Feb on this browser? Your entries stay saved here.")) PF_AUTH.logout();
+  });
+  const jInc = $("#jInclude");
+  jInc.checked = S.prefs().includeJournal === true;
+  jInc.addEventListener("change", () => {
+    S.setPrefs({ includeJournal: jInc.checked });
+    FX.toast(jInc.checked ? "Journal will be included" : "Journal kept private", jInc.checked ? "Exports and GitHub sync now contain your entries" : "Exports and sync leave journal entries out", "📓");
+  });
 
   $("#exportBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(S.exportObj(), null, 2) + "\n"], { type: "application/json" });
@@ -1426,6 +1566,7 @@
      ============================================================= */
   tickCountdown();
   setInterval(tickCountdown, 1000);
+  await PF_AUTH.ready;
   await S.load();
   sel = today();
   renderAll();

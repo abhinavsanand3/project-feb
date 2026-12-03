@@ -79,7 +79,11 @@
   function merge(a = {}, b = {}) {
     const out = { ...a };
     for (const [d, e] of Object.entries(b)) {
-      if (!out[d] || (e.ts || 0) >= (out[d].ts || 0)) out[d] = e;
+      const cur = out[d];
+      if (!cur) { out[d] = e; continue; }
+      const win = (e.ts || 0) >= (cur.ts || 0) ? e : cur, lose = win === e ? cur : e;
+      // journal entries may be left out of the shared file: never let that erase a local one
+      out[d] = !win.journal && lose.journal ? { ...win, journal: lose.journal } : win;
     }
     return out;
   }
@@ -134,9 +138,15 @@
     maybeAutoSync();
   }
 
-  function exportObj() {
+  function exportObj(opts = {}) {
+    const withJournal = opts.journal ?? prefs().includeJournal === true;
     const days = {};
-    Object.keys(state.days).sort().forEach((k) => (days[k] = state.days[k]));
+    Object.keys(state.days).sort().forEach((k) => {
+      const e = state.days[k];
+      if (withJournal || !e.journal) { days[k] = e; return; }
+      const { journal, ...rest } = e;
+      days[k] = rest;
+    });
     return { version: 1, startDate: C.startDate, endDate: C.endDate, updatedAt: new Date().toISOString(), settings: state.settings, days };
   }
 
