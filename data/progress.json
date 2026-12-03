@@ -2,7 +2,34 @@
   "version": 1,
   "startDate": "2026-12-01",
   "endDate": "2027-02-19",
-  "updatedAt": null,
-  "settings": {},
-  "days": {}
+  "updatedAt": "2026-12-03T03:34:35.947Z",
+  "settings": {
+    "weightUnit": "kg",
+    "ts": 1796192024463,
+    "weightGoalKg": 93
+  },
+  "days": {
+    "2026-12-01": {
+      "calories": 1800,
+      "ts": 1796231853684,
+      "workoutDone": true,
+      "workoutType": "push",
+      "steps": 15000,
+      "water": 4.5,
+      "dopamine": false,
+      "weight": 105,
+      "saved": 64
+    },
+    "2026-12-02": {
+      "ts": 1796268799657,
+      "calories": 3000,
+      "steps": 9000,
+      "saved": 9,
+      "workoutDone": true,
+      "workoutType": "pull",
+      "dopamine": true,
+      "weight": 106,
+      "water": 2.5
+    }
+  }
 }
