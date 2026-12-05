@@ -6,8 +6,8 @@ A playful daily tracker counting down to **19 February 2027**. It's plain HTML, 
 
 | Habit | Goal |
 |---|---|
-| 🔥 Calories | 1,850 kcal. Thursday 1,050, Sunday 3,050 (counts as hit within ±100) |
-| 🏋️ Workout | Done / not done, with a Push, Pull or Legs split. Thursday and Sunday are rest days |
+| 🔥 Calories | 1,850 kcal. Thursday 1,050, Sunday 3,050 (counts as hit within ±200) |
+| 🏋️ Workout | Done / not done, with a Push, Pull or Legs split. Thursday and Sunday are rest days and count as done |
 | 👟 Steps | 12k–15k. Sunday 7k–10k |
 | 💧 Water | 4–5 litres |
 | 📵 Cheap dopamine | Avoid it. Allowed on Sunday |

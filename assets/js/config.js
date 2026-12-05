@@ -9,7 +9,7 @@ window.PF_CONFIG = {
   // Calories: target per day type. A day counts as "on target"
   // when you land within ± calorieTolerance of the target.
   calories: { normal: 1850, thursday: 1050, sunday: 3050 },
-  calorieTolerance: 100,
+  calorieTolerance: 200,
 
   // Steps: [minimum goal, stretch goal]
   steps: { normal: [12000, 15000], sunday: [7000, 10000] },

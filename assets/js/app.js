@@ -382,7 +382,7 @@
     $$(".card[data-metric]").forEach((c) => {
       c.classList.toggle("locked", locked);
       const m = c.dataset.metric;
-      c.classList.toggle("hit", ev.logged && ev.res[m] === true);
+      c.classList.toggle("hit", ev.res[m] === true);
     });
 
     /* calories */
@@ -405,7 +405,7 @@
     wc.classList.toggle("rest", t.rest);
     if (t.rest) {
       $("#woGoal").textContent = "Rest day";
-      $("#woStatus").innerHTML = t.isSun ? "😴 Sunday rest. Refuel and recover." : "😴 Thursday rest. Recovery counts as a win.";
+      $("#woStatus").innerHTML = `<span class="ok">✓ Rest day, goal complete.</span> ${t.isSun ? "Refuel and recover." : "Recovery is part of the plan."}`;
     } else {
       const type = e.workoutType || S.suggestedSplit(sel);
       $("#woType").value = type;
@@ -454,11 +454,11 @@
       : "Answer this at the end of the day.";
 
     /* score */
-    const hits = ev.logged ? ev.hits : 0;
+    const hits = ev.hits;
     $("#scoreNum").textContent = `${hits}/5`;
     $("#scoreRing").style.strokeDasharray = `${hits * 20} 100`;
     $("#scoreRing").style.stroke = hits === 5 ? "#F59F00" : hits >= 3 ? "#0CA678" : hits >= 1 ? "#1C7ED6" : "#ADB5BD";
-    $("#pips").innerHTML = METRICS.map((m) => `<span class="pip ${ev.logged && ev.res[m.key] ? "on" : ""}" style="--pc:${m.color}" title="${m.name}">${m.icon}</span>`).join("");
+    $("#pips").innerHTML = METRICS.map((m) => `<span class="pip ${ev.res[m.key] ? "on" : ""}" style="--pc:${m.color}" title="${m.name}">${m.icon}</span>`).join("");
 
     renderDayBadge(ev);
     setMascot(ev);
@@ -490,7 +490,7 @@
 
     const ev = S.evaluate(sel, e);
     const chips = METRICS.map((m) => {
-      const r = ev.res[m.key], cls = !ev.logged || r == null ? "na" : r ? "ok" : "no";
+      const r = ev.res[m.key], cls = r == null ? "na" : r ? "ok" : "no";
       return `<span class="j-chip ${cls}">${m.icon} ${m.name}${cls === "ok" ? " ✓" : cls === "no" ? " ✗" : ""}</span>`;
     });
     const t = tierOf(e.saved ?? null);
@@ -603,7 +603,7 @@
       return { state: "miss", chip: "✗ Over", val: nf.format(v), unit: `/ ${nf.format(t.calories)} kcal`, pct: 1 };
     }
     if (tab === "workout") {
-      if (t.rest) return { state: "rest", chip: "😴 Rest day", val: "Rest", unit: t.isSun ? "Sunday" : "Thursday", pct: 1 };
+      if (t.rest) return { state: "hit", chip: "✓ Rest day", val: "Rest 😴", unit: t.isSun ? "Sunday" : "Thursday", pct: 1 };
       const name = SPLIT[e.workoutType || S.suggestedSplit(d)].replace(/^\S+\s/, "");
       if (e.workoutDone === true) return { state: "hit", chip: "✓ Done", val: name, unit: "", pct: 1 };
       if (e.workoutDone === false) return { state: "miss", chip: "✗ Skipped", val: name, unit: "", pct: 0 };
@@ -622,7 +622,7 @@
       return { state: live ? "none" : "miss", chip: live ? `${fmtL(Math.round((lo - v) * 100) / 100)} L to go` : "✗ Short", val: fmtL(v), unit, pct: v / lo };
     }
     if (tab === "dopamine") {
-      if (t.dopamineAllowed) return { state: "rest", chip: "🎉 Free day", val: "Free", unit: "Sunday", pct: 1 };
+      if (t.dopamineAllowed) return { state: "hit", chip: "✓ Free day", val: "Free 🎉", unit: "Sunday", pct: 1 };
       if (e.dopamine === false) return { state: "hit", chip: "✓ Clean", val: "Clean", unit: "", pct: 1 };
       if (e.dopamine === true) return { state: "miss", chip: "✗ Slipped", val: "Slipped", unit: "", pct: 0 };
       return { state: "none", chip: "Unanswered", val: "?", unit: "", pct: 0 };
@@ -1008,10 +1008,10 @@
         water: `Drink ${t.water[0]}+ L of water`,
         dopamine: t.dopamineAllowed ? "Free day for cheap dopamine" : "Skip cheap dopamine"
       };
-      box.innerHTML = `<h3>${ev.logged ? ev.hits : 0} of 5 goals</h3>
+      box.innerHTML = `<h3>${ev.hits} of 5 goals</h3>
         <p class="muted">Finish all five to earn today's medal.</p>
         <ul class="todo-list">${METRICS.map((m) => {
-          const done = ev.logged && ev.res[m.key] === true;
+          const done = ev.res[m.key] === true;
           return `<li class="${done ? "done" : ""}"><span>${done ? "✅" : m.icon}</span>${todo[m.key]}</li>`;
         }).join("")}</ul>`;
     }
@@ -1123,7 +1123,7 @@
     if (key === "savecum") return `<span><i class="sw-trend" style="border-color:#2F9E44"></i>Saved since ${fmtDate(C.startDate, { day: "numeric", month: "short" })}</span><span><i class="sw-line"></i>Plan (${money2(Math.round(planPerDay() * 100) / 100)}/day)</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
     if (key === "weight") return `<span><i class="sw-dot"></i>Weigh-in</span><span><i class="sw-trend" style="border-color:#0B7285"></i>Smoothed trend</span><span><i class="sw-line" style="border-color:#2B8A3E"></i>Goal weight</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
     if (key === "score") return `<span>📈 Goals hit per day (0–5)</span><span>⭐ Perfect day</span><span><i class="sw-line" style="border-color:#F59F00"></i>Today</span>`;
-    const bandTxt = key === "calories" ? "Target range (±100)" : "Goal to stretch goal";
+    const bandTxt = key === "calories" ? `Target range (±${C.calorieTolerance})` : "Goal to stretch goal";
     const lineTxt = key === "calories" ? "Target" : "Minimum goal";
     return `<span><i style="background:${c}"></i>Goal hit</span>
       <span><i class="sw-miss" style="border-color:${c};background:${c}22"></i>Missed</span>
